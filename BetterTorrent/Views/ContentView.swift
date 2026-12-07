@@ -14,12 +14,13 @@ struct ContentView: View {
         } detail: {
             TorrentTable(columns: $columns)
                 .safeAreaInset(edge: .bottom, spacing: 0) { StatusBar() }
-                .frame(minWidth: 360)
+                .frame(minWidth: 300)
         }
         .inspector(isPresented: $model.showInspector) {
             InspectorView()
                 .inspectorColumnWidth(min: 280, ideal: 300, max: 520)
         }
+        .frame(minWidth: 900, minHeight: 460)
         .navigationTitle("BetterTorrent")
         .navigationSubtitle(subtitle)
         .toolbar { toolbar }
