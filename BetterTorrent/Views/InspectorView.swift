@@ -500,44 +500,20 @@ struct PiecesTab: View {
     }
 }
 
-struct TabBar: NSViewRepresentable {
+struct TabBar: View {
     @Binding var selection: InspectorTab
-    private static let tabs: [(InspectorTab, String)] = [(.general, "Info"), (.files, "Files"), (.peers, "Peers"), (.trackers, "Trackers"), (.pieces, "Pieces")]
 
-    func makeNSView(context: Context) -> NSSegmentedControl {
-        let c = EqualSegments(labels: Self.tabs.map(\.1), trackingMode: .selectOne, target: context.coordinator, action: #selector(Coordinator.changed(_:)))
-        c.segmentDistribution = .fillEqually
-        c.controlSize = .small
-        c.font = .systemFont(ofSize: NSFont.smallSystemFontSize)
-        c.setAccessibilityLabel("Inspector")
-        c.setContentHuggingPriority(.defaultLow, for: .horizontal)
-        c.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
-        return c
-    }
-
-    func updateNSView(_ c: NSSegmentedControl, context: Context) {
-        context.coordinator.selection = $selection
-        let i = Self.tabs.firstIndex { $0.0 == selection } ?? 0
-        if c.selectedSegment != i { c.selectedSegment = i }
-    }
-
-    func makeCoordinator() -> Coordinator { Coordinator(selection: $selection) }
-
-    final class EqualSegments: NSSegmentedControl {
-        override var intrinsicContentSize: NSSize { NSSize(width: NSView.noIntrinsicMetric, height: super.intrinsicContentSize.height) }
-
-        override func layout() {
-            let w = floor(bounds.width / CGFloat(max(segmentCount, 1))) - 6
-            if w > 0 {
-                for i in 0..<segmentCount where width(forSegment: i) != w { setWidth(w, forSegment: i) }
-            }
-            super.layout()
+    var body: some View {
+        Picker("Inspector", selection: $selection) {
+            Text("Info").tag(InspectorTab.general)
+            Text("Files").tag(InspectorTab.files)
+            Text("Peers").tag(InspectorTab.peers)
+            Text("Trackers").tag(InspectorTab.trackers)
+            Text("Pieces").tag(InspectorTab.pieces)
         }
-    }
-
-    final class Coordinator: NSObject {
-        var selection: Binding<InspectorTab>
-        init(selection: Binding<InspectorTab>) { self.selection = selection }
-        @objc func changed(_ c: NSSegmentedControl) { selection.wrappedValue = TabBar.tabs[max(c.selectedSegment, 0)].0 }
+        .pickerStyle(.segmented)
+        .labelsHidden()
+        .controlSize(.small)
+        .frame(maxWidth: .infinity)
     }
 }

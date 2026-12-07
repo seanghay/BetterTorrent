@@ -13,14 +13,17 @@ struct ContentView: View {
                 .frame(minWidth: 0, maxWidth: .infinity, minHeight: 0, maxHeight: .infinity)
                 .navigationSplitViewColumnWidth(min: 220, ideal: 230, max: 300)
         } detail: {
-            TorrentTable(columns: $columns)
-                .safeAreaInset(edge: .bottom, spacing: 0) { StatusBar() }
-                .frame(minWidth: 300, maxWidth: .infinity, minHeight: 0, maxHeight: .infinity)
-        }
-        .inspector(isPresented: $model.showInspector) {
-            InspectorView()
-                .frame(minWidth: 0, maxWidth: .infinity, minHeight: 0, maxHeight: .infinity)
-                .inspectorColumnWidth(min: 280, ideal: 300, max: 520)
+            // Plain side panel, not .inspector: a second split view nested in this one loops AppKit's layout and crashes.
+            HStack(spacing: 0) {
+                TorrentTable(columns: $columns)
+                    .safeAreaInset(edge: .bottom, spacing: 0) { StatusBar() }
+                    .frame(minWidth: 0, maxWidth: .infinity, minHeight: 0, maxHeight: .infinity)
+                if model.showInspector {
+                    InspectorPanel()
+                        .transition(.move(edge: .trailing))
+                }
+            }
+            .clipped()
         }
         .frame(minWidth: 900, minHeight: 460)
         .navigationTitle("BetterTorrent")
@@ -453,5 +456,31 @@ struct SearchButton: View {
                 .keyboardShortcut("f")
                 .hidden()
         }
+    }
+}
+
+struct InspectorPanel: View {
+    @AppStorage("inspectorWidth") private var width = 300.0
+    @State private var start: Double?
+
+    var body: some View {
+        InspectorView()
+            .frame(width: width)
+            .frame(maxHeight: .infinity)
+            .background(.background)
+            .overlay(alignment: .leading) {
+                Divider()
+                    .overlay {
+                        Color.clear.frame(width: 8).contentShape(.rect)
+                            .onHover { $0 ? NSCursor.columnResize.push() : NSCursor.pop() }
+                            .gesture(DragGesture(minimumDistance: 1, coordinateSpace: .global)
+                                .onChanged { g in
+                                    let s = start ?? width
+                                    start = s
+                                    width = min(520, max(280, s - g.translation.width))
+                                }
+                                .onEnded { _ in start = nil })
+                    }
+            }
     }
 }
