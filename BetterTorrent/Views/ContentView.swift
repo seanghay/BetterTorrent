@@ -459,7 +459,7 @@ struct InspectorPanel: View {
         InspectorView()
             .frame(width: min(520, max(280, width)))
             .frame(maxHeight: .infinity)
-            .background(.background)
+            .background(.background, ignoresSafeAreaEdges: [])
             .overlay(alignment: .leading) {
                 Divider()
                     .overlay {

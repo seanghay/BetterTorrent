@@ -32,7 +32,7 @@ struct InspectorView: View {
                 .frame(minWidth: 0, maxWidth: .infinity, minHeight: 0, maxHeight: .infinity, alignment: .top)
                 .controlSize(.small)
                 .font(.callout)
-                .transaction { $0.animation = nil }
+                .transaction(value: model.inspectorTab) { $0.animation = nil }
             }
             .frame(minWidth: 0, maxWidth: .infinity, minHeight: 0, maxHeight: .infinity, alignment: .top)
         } else {
