@@ -19,6 +19,7 @@
 #include <libtorrent/bencode.hpp>
 
 #include <fstream>
+#include <sys/stat.h>
 #include <mutex>
 #include <unordered_map>
 #include <unordered_set>
@@ -48,7 +49,7 @@ static NSString *Host(std::string const &url) {
 
 @interface BTTorrentStatus () { @public
     NSString *_ident, *_name, *_savePath, *_error, *_tracker;
-    BTState _state; BOOL _paused, _autoManaged, _hasMetadata, _moving;
+    BTState _state; BOOL _paused, _autoManaged, _hasMetadata, _moving, _missing;
     double _progress, _availability; int64_t _total, _done, _downRate, _upRate, _downloaded, _uploaded, _added, _completed, _seedingTime;
     int _seeds, _peers, _seedsTotal, _peersTotal, _queue, _downLimit, _upLimit;
 } @end
@@ -79,6 +80,20 @@ static BTEvent *Event(BTEventKind kind, NSString *ident, NSString *name, NSStrin
 }
 
 struct Meta { std::string comment, creator; std::time_t created = 0; };
+
+// True when a file that should hold downloaded data is gone from disk.
+template <typename Have, typename Prio>
+static bool FilesMissing(lt::file_storage const &fs, std::string const &save, Have have, Prio prio) {
+    for (auto idx : fs.file_range()) {
+        if (fs.pad_file_at(idx) || fs.file_size(idx) == 0 || prio(idx) == lt::dont_download) continue;
+        auto first = fs.map_file(idx, 0, 0).piece, last = fs.map_file(idx, fs.file_size(idx) - 1, 0).piece;
+        bool data = false;
+        for (auto p = first; p <= last && !data; ++p) data = have(p);
+        struct stat sb;
+        if (data && stat(fs.file_path(idx, save).c_str(), &sb) != 0) return true;
+    }
+    return false;
+}
 
 static BTInfo *MakeInfo(lt::torrent_info const &ti, Meta const &m, bool withFiles) {
     BTInfo *i = [BTInfo new];
@@ -162,6 +177,8 @@ static void ApplyPack(lt::settings_pack &p, NSDictionary *s) {
     std::unordered_map<std::string, NSString *> _hosts;
     std::unordered_map<std::string, Meta> _meta;
     std::unordered_set<std::string> _removed;
+    std::unordered_set<std::string> _missing;
+    std::vector<std::pair<std::string, std::string>> _newMissing;
     int _dhtNodes, _port, _tick, _pendingSaves;
     bool _pex;
 }
@@ -195,6 +212,15 @@ static void ApplyPack(lt::settings_pack &p, NSDictionary *s) {
         if (ec) continue;
         if (!_pex) atp.flags |= lt::torrent_flags::disable_pex;
         std::string id = lt::aux::to_hex(atp.ti ? atp.ti->info_hashes().get_best() : atp.info_hashes.get_best());
+        if (atp.ti && FilesMissing(atp.ti->layout(), atp.save_path,
+                [&](lt::piece_index_t p) { return atp.have_pieces.size() > static_cast<int>(p) && atp.have_pieces.get_bit(p); },
+                [&](lt::file_index_t f) { return static_cast<int>(f) < int(atp.file_priorities.size()) ? atp.file_priorities[static_cast<std::size_t>(static_cast<int>(f))] : lt::default_priority; })) {
+            // Keep the saved progress and stay paused, instead of quietly downloading everything again.
+            atp.flags |= lt::torrent_flags::paused | lt::torrent_flags::no_verify_files;
+            atp.flags &= ~lt::torrent_flags::auto_managed;
+            _missing.insert(id);
+            _newMissing.emplace_back(id, atp.ti->name());
+        }
         _meta[id] = Meta{atp.comment, atp.created_by, atp.creation_date};
         _session->async_add_torrent(std::move(atp));
     }
@@ -276,6 +302,7 @@ static void ApplyPack(lt::settings_pack &p, NSDictionary *s) {
     t->_autoManaged = bool(st.flags & lt::torrent_flags::auto_managed);
     t->_hasMetadata = st.has_metadata;
     t->_moving = st.moving_storage;
+    { std::lock_guard<std::mutex> g(_lock); t->_missing = _missing.count(ident) > 0; }
     t->_progress = st.progress;
     t->_total = st.total_wanted;
     t->_done = st.total_wanted_done;
@@ -365,7 +392,8 @@ static void ApplyPack(lt::settings_pack &p, NSDictionary *s) {
             [events addObject:Event(BTEventError, S(id), S(te->handle.status(lt::torrent_handle::query_name).name), S(te->error.message()))];
         } else if (auto *fe = lt::alert_cast<lt::file_error_alert>(a)) {
             std::string id = lt::aux::to_hex(fe->handle.info_hashes().get_best());
-            [events addObject:Event(BTEventError, S(id), S(fe->handle.status(lt::torrent_handle::query_name).name), S(fe->error.message()))];
+            if (fe->error == boost::system::errc::no_such_file_or_directory) [self markMissing:fe->handle ident:id];
+            else [events addObject:Event(BTEventError, S(id), S(fe->handle.status(lt::torrent_handle::query_name).name), S(fe->error.message()))];
         } else if (auto *mf = lt::alert_cast<lt::storage_moved_failed_alert>(a)) {
             std::string id = lt::aux::to_hex(mf->handle.info_hashes().get_best());
             [events addObject:Event(BTEventError, S(id), S(mf->handle.status(lt::torrent_handle::query_name).name), S(mf->error.message()))];
@@ -376,6 +404,12 @@ static void ApplyPack(lt::settings_pack &p, NSDictionary *s) {
         } else if (auto *ls = lt::alert_cast<lt::listen_succeeded_alert>(a)) {
             if (ls->socket_type == lt::socket_type_t::tcp) _port = ls->port;
         }
+    }
+
+    {
+        std::lock_guard<std::mutex> g(_lock);
+        for (auto &[id, name] : _newMissing) [events addObject:Event(BTEventMissing, S(id), S(name), @"")];
+        _newMissing.clear();
     }
 
     BTUpdate *u = [BTUpdate new];
@@ -471,6 +505,9 @@ static void ApplyPack(lt::settings_pack &p, NSDictionary *s) {
     auto h = [self handle:ident];
     if (!h.is_valid()) return;
     h.clear_error();
+    bool missing;
+    { std::lock_guard<std::mutex> g(_lock); missing = _missing.erase(C(ident)) > 0; }
+    if (missing) h.force_recheck();
     h.set_flags(lt::torrent_flags::auto_managed);
     h.resume();
 }
@@ -479,6 +516,9 @@ static void ApplyPack(lt::settings_pack &p, NSDictionary *s) {
     auto h = [self handle:ident];
     if (!h.is_valid()) return;
     h.clear_error();
+    bool missing;
+    { std::lock_guard<std::mutex> g(_lock); missing = _missing.erase(C(ident)) > 0; }
+    if (missing) h.force_recheck();
     h.unset_flags(lt::torrent_flags::auto_managed);
     h.resume();
 }
@@ -495,12 +535,60 @@ static void ApplyPack(lt::settings_pack &p, NSDictionary *s) {
         _hosts.erase(id);
         _meta.erase(id);
         _removed.insert(id);
+        _missing.erase(id);
     }
     std::remove([self resumePath:id].c_str());
     _session->remove_torrent(h, deleteFiles ? lt::session_handle::delete_files : lt::remove_flags_t{});
 }
 
-- (void)recheck:(NSString *)ident { auto h = [self handle:ident]; if (h.is_valid()) h.force_recheck(); }
+- (void)recheck:(NSString *)ident {
+    auto h = [self handle:ident];
+    if (!h.is_valid()) return;
+    { std::lock_guard<std::mutex> g(_lock); _missing.erase(C(ident)); }
+    h.force_recheck();
+}
+
+- (void)markMissing:(lt::torrent_handle const &)h ident:(std::string const &)id {
+    {
+        std::lock_guard<std::mutex> g(_lock);
+        if (!_handles.count(id) || !_missing.insert(id).second) return;
+        _newMissing.emplace_back(id, h.status(lt::torrent_handle::query_name).name);
+    }
+    h.unset_flags(lt::torrent_flags::auto_managed);
+    h.pause();
+    h.clear_error();
+}
+
+- (void)checkMissing {
+    std::vector<std::pair<std::string, lt::torrent_handle>> handles;
+    {
+        std::lock_guard<std::mutex> g(_lock);
+        for (auto &[id, h] : _handles) if (!_missing.count(id)) handles.emplace_back(id, h);
+    }
+    for (auto &[id, h] : handles) {
+        if (!h.is_valid()) continue;
+        auto ti = h.torrent_file();
+        if (!ti) continue;
+        auto st = h.status(lt::torrent_handle::query_pieces | lt::torrent_handle::query_save_path);
+        if (st.moving_storage || st.state == lt::torrent_status::checking_files || st.state == lt::torrent_status::checking_resume_data) continue;
+        bool all = st.pieces.empty() && st.is_seeding;
+        auto prio = h.get_file_priorities();
+        if (FilesMissing(ti->layout(), st.save_path,
+                [&](lt::piece_index_t p) { return all || (st.pieces.size() > static_cast<int>(p) && st.pieces.get_bit(p)); },
+                [&](lt::file_index_t f) { return static_cast<int>(f) < int(prio.size()) ? prio[static_cast<std::size_t>(static_cast<int>(f))] : lt::default_priority; }))
+            [self markMissing:h ident:id];
+    }
+}
+
+- (void)locate:(NSString *)ident at:(NSString *)path {
+    auto h = [self handle:ident];
+    if (!h.is_valid()) return;
+    { std::lock_guard<std::mutex> g(_lock); _missing.erase(C(ident)); }
+    h.clear_error();
+    h.move_storage(C(path), lt::move_flags_t::reset_save_path);
+    h.set_flags(lt::torrent_flags::auto_managed);
+    h.resume();
+}
 
 - (void)reannounce:(NSString *)ident {
     auto h = [self handle:ident];

@@ -165,6 +165,9 @@ struct TorrentMenuItems: View {
             .disabled(none)
         Button("Move Data To…") { model.moveData(ids) }
             .disabled(none)
+        if ids.count == 1, let id = ids.first, model.torrent(id)?.status == .missing {
+            Button("Locate Files…") { model.locate(id) }
+        }
         Divider()
         Button("Remove…") { model.removeRequest = RemoveRequest(ids: ids, deleteFiles: false) }
             .keyboardShortcut(.delete)

@@ -15,6 +15,7 @@ typedef NS_ENUM(NSInteger, BTEventKind) {
     BTEventFinished,
     BTEventError,
     BTEventAddFailed,
+    BTEventMissing,
 };
 
 @interface BTTorrentStatus : NSObject
@@ -28,6 +29,7 @@ typedef NS_ENUM(NSInteger, BTEventKind) {
 @property (nonatomic, readonly) BOOL autoManaged;
 @property (nonatomic, readonly) BOOL hasMetadata;
 @property (nonatomic, readonly) BOOL moving;
+@property (nonatomic, readonly) BOOL missing;
 @property (nonatomic, readonly) double progress;
 @property (nonatomic, readonly) int64_t total;
 @property (nonatomic, readonly) int64_t done;
@@ -124,6 +126,8 @@ typedef NS_ENUM(NSInteger, BTEventKind) {
 - (void)forceStart:(NSString *)ident;
 - (void)remove:(NSString *)ident deleteFiles:(BOOL)deleteFiles;
 - (void)recheck:(NSString *)ident;
+- (void)checkMissing;
+- (void)locate:(NSString *)ident at:(NSString *)path;
 - (void)reannounce:(NSString *)ident;
 - (void)move:(NSString *)ident to:(NSString *)path;
 - (void)queue:(NSString *)ident direction:(int)direction;

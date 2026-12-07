@@ -4,7 +4,7 @@ import UniformTypeIdentifiers
 import UserNotifications
 
 enum Status: Int {
-    case downloading, metadata, checking, moving, seeding, queued, paused, completed, error
+    case downloading, metadata, checking, moving, seeding, queued, paused, completed, missing, error
 }
 
 struct Torrent: Identifiable, Equatable {
@@ -30,7 +30,8 @@ struct Torrent: Identifiable, Equatable {
         let base = downloaded > 0 ? downloaded : done
         ratio = base > 0 ? Double(uploaded) / Double(base) : 0
         let complete = s.hasMetadata && s.done >= s.total
-        if !s.error.isEmpty { status = .error }
+        if s.missing { status = .missing }
+        else if !s.error.isEmpty { status = .error }
         else if s.moving { status = .moving }
         else if s.paused { status = s.autoManaged ? .queued : (complete ? .completed : .paused) }
         else {
@@ -58,6 +59,7 @@ struct Torrent: Identifiable, Equatable {
         case .queued: "Queued"
         case .paused: "Paused"
         case .completed: "Completed"
+        case .missing: "Files Missing"
         case .error: "Error"
         }
     }
@@ -71,6 +73,7 @@ struct Torrent: Identifiable, Equatable {
         case .queued: "clock.fill"
         case .paused: "pause.circle.fill"
         case .completed: "checkmark.circle.fill"
+        case .missing: "questionmark.folder.fill"
         case .error: "exclamationmark.triangle.fill"
         }
     }
@@ -80,7 +83,7 @@ struct Torrent: Identifiable, Equatable {
         case .downloading, .metadata: .accentColor
         case .seeding, .completed: .green
         case .error: .red
-        case .checking, .moving: .orange
+        case .checking, .moving, .missing: .orange
         default: .secondary
         }
     }
@@ -92,11 +95,11 @@ enum SidebarItem: Hashable {
     func matches(_ t: Torrent) -> Bool {
         switch self {
         case .all: true
-        case .downloading: !t.isComplete && t.status != .paused && t.status != .error
+        case .downloading: !t.isComplete && ![.paused, .error, .missing].contains(t.status)
         case .seeding: t.status == .seeding
-        case .completed: t.isComplete
+        case .completed: t.isComplete && t.status != .missing
         case .paused: t.status == .paused || t.status == .completed
-        case .errored: t.status == .error
+        case .errored: t.status == .error || t.status == .missing
         case .tracker(let host): t.tracker == host
         }
     }
@@ -165,6 +168,7 @@ final class AppModel {
     private var all: [String: Torrent] = [:]
     @ObservationIgnored private var polling = false
     @ObservationIgnored private var ticks = 0
+    @ObservationIgnored private var fileTicks = 0
     @ObservationIgnored private var lastSchedule: Bool?
     @ObservationIgnored private var lastSettings: NSDictionary
     @ObservationIgnored private var lastFilter = ""
@@ -217,6 +221,10 @@ final class AppModel {
             tile.contentView = dockView
         }
         RunLoop.main.add(Timer(timeInterval: 1, repeats: true) { [weak self] _ in self?.tick() }, forMode: .common)
+        NotificationCenter.default.addObserver(forName: NSApplication.didBecomeActiveNotification, object: nil, queue: .main) { [weak self] _ in
+            self?.fileTicks = 0
+            self?.tick()
+        }
         NotificationCenter.default.addObserver(forName: UserDefaults.didChangeNotification, object: nil, queue: .main) { [weak self] _ in
             self?.settingsChanged()
         }
@@ -233,7 +241,10 @@ final class AppModel {
         let id = showInspector && selection.count == 1 ? selection.first : nil
         let tab = inspectorTab
         let s = session
+        let checkFiles = fileTicks % 30 == 0
+        fileTicks += 1
         engine.async {
+            if checkFiles { s.checkMissing() }
             let update = s.poll()
             var detail: (BTInfo?, [BTFile]?, [BTPeer]?, [BTTracker]?) = (nil, nil, nil, nil)
             if let id {
@@ -296,16 +307,17 @@ final class AppModel {
         if c != counts { counts = c }
         let h = hosts.sorted()
         if h != trackerHosts { trackerHosts = h }
-        var active = 0, seeding = 0, paused = 0
+        var active = 0, seeding = 0, paused = 0, missing = 0
         for t in all.values {
             switch t.status {
             case .downloading, .metadata: active += 1
             case .seeding: seeding += 1
             case .paused, .completed: paused += 1
+            case .missing: missing += 1
             default: break
             }
         }
-        let summary = [active > 0 ? "\(active) downloading" : nil, seeding > 0 ? "\(seeding) seeding" : nil, paused > 0 ? "\(paused) paused" : nil]
+        let summary = [active > 0 ? "\(active) downloading" : nil, seeding > 0 ? "\(seeding) seeding" : nil, paused > 0 ? "\(paused) paused" : nil, missing > 0 ? "\(missing) missing" : nil]
             .compactMap { $0 }.joined(separator: ", ")
         if summary != activitySummary { activitySummary = summary }
         if d != downRate { downRate = d }
@@ -322,6 +334,8 @@ final class AppModel {
             }
         case .error:
             notify("Torrent Error", "\(e.name): \(e.message)")
+        case .missing:
+            notify("Files Missing", "\(e.name) was moved or deleted.")
         case .addFailed:
             errorMessage = "Couldn't add “\(e.name)”. \(e.message)"
         @unknown default: break
@@ -419,11 +433,11 @@ final class AppModel {
     var selected: [Torrent] { selection.compactMap { all[$0] } }
 
     func canResume(_ ids: Set<String>) -> Bool {
-        ids.contains { id in all[id].map { [.paused, .completed, .queued, .error].contains($0.status) } ?? false }
+        ids.contains { id in all[id].map { [.paused, .completed, .queued, .error, .missing].contains($0.status) } ?? false }
     }
 
     func canPause(_ ids: Set<String>) -> Bool {
-        ids.contains { id in all[id].map { ![.paused, .completed].contains($0.status) } ?? false }
+        ids.contains { id in all[id].map { ![.paused, .completed, .missing].contains($0.status) } ?? false }
     }
 
     func canForceStart(_ ids: Set<String>) -> Bool {
@@ -559,6 +573,22 @@ final class AppModel {
     func pauseAll() { pause(Set(all.keys)) }
     func resumeAll() { resume(Set(all.keys)) }
     func recheck(_ ids: Set<String>) { ids.forEach(session.recheck); tickSoon() }
+
+    func locate(_ id: String) {
+        guard let t = all[id] else { return }
+        let panel = NSOpenPanel()
+        panel.canChooseDirectories = true
+        panel.canChooseFiles = false
+        panel.message = "Choose the folder that contains “\(t.name)”."
+        panel.prompt = "Choose"
+        guard panel.runModal() == .OK, let url = panel.url else { return }
+        guard FileManager.default.fileExists(atPath: url.appendingPathComponent(t.name).path) else {
+            errorMessage = "“\(t.name)” isn’t in that folder."
+            return
+        }
+        session.locate(id, at: url.path)
+        tickSoon()
+    }
     func reannounce(_ ids: Set<String>) { ids.forEach(session.reannounce) }
 
     func queue(_ ids: Set<String>, _ direction: Int32) {

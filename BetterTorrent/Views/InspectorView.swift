@@ -15,6 +15,7 @@ struct InspectorView: View {
             VStack(spacing: 0) {
                 VStack(spacing: 8) {
                     SummaryHeader(t: t)
+                    if t.status == .missing { MissingFiles(t: t).padding(.horizontal, 10) }
                     TabBar(selection: $model.inspectorTab)
                         .padding(.horizontal, 10)
                 }
@@ -41,6 +42,28 @@ struct InspectorView: View {
         }
     }
 
+}
+
+struct MissingFiles: View {
+    @Environment(AppModel.self) private var model
+    let t: Torrent
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Label("Files were moved or deleted.", systemImage: "questionmark.folder.fill")
+                .foregroundStyle(.orange)
+                .font(.callout)
+                .fixedSize(horizontal: false, vertical: true)
+            HStack {
+                Button("Locate…") { model.locate(t.id) }
+                Button("Download Again") { model.resume([t.id]) }
+            }
+            .controlSize(.small)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(8)
+        .background(.orange.opacity(0.1), in: .rect(cornerRadius: 8))
+    }
 }
 
 struct SummaryHeader: View {
