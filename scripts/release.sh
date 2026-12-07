@@ -1,6 +1,6 @@
 #!/bin/bash
 # Usage: scripts/release.sh 1.1
-# Builds, signs, notarizes (keychain profile NOTARY_PROFILE, default "BetterTorrent"), zips, adds the update to appcast.xml
+# Builds, signs, notarizes (keychain profile NOTARY_PROFILE, default "BetterTorrent"), makes a DMG and zip, adds the update to appcast.xml
 # and creates a GitHub release (if gh is installed).
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -27,6 +27,17 @@ fi
 xcrun stapler staple "$APP"
 rm -f "$ZIP"
 ditto -c -k --sequesterRsrc --keepParent "$APP" "$ZIP"
+
+DMG="dist/BetterTorrent-$VERSION.dmg"
+rm -f "$DMG" dist/BetterTorrent*.dmg
+npx --yes create-dmg "$APP" dist --overwrite --no-version-in-filename --identity "Developer ID Application: SEANGHAY YATH (772GFF3DHB)"
+mv dist/BetterTorrent.dmg "$DMG"
+if [ -n "${APPLE_ID:-}" ]; then
+  xcrun notarytool submit "$DMG" --apple-id "$APPLE_ID" --password "$APPLE_APP_PASSWORD" --team-id 772GFF3DHB --wait
+else
+  xcrun notarytool submit "$DMG" --keychain-profile "$NOTARY_PROFILE" --wait
+fi
+xcrun stapler staple "$DMG"
 
 SIGN=build/DerivedData/SourcePackages/artifacts/sparkle/Sparkle/bin/sign_update
 if [ -n "${SPARKLE_PRIVATE_KEY:-}" ]; then
@@ -64,8 +75,8 @@ open(path, "w").write(s)
 PY
 
 if command -v gh >/dev/null; then
-  gh release create "v$VERSION" "$ZIP" --repo "$REPO" --title "BetterTorrent $VERSION" --generate-notes
+  gh release create "v$VERSION" "$DMG" "$ZIP" --repo "$REPO" --title "BetterTorrent $VERSION" --generate-notes
 else
-  echo "Upload $ZIP to a GitHub release tagged v$VERSION"
+  echo "Upload $DMG and $ZIP to a GitHub release tagged v$VERSION"
 fi
 echo "==> Commit and push project.yml and appcast.xml to publish the update."

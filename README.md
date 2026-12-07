@@ -16,7 +16,7 @@
 
 ## Download
 
-Get the latest version from [Releases](https://github.com/seanghay/BetterTorrent/releases). It updates itself after that.
+Download the latest `.dmg` from [Releases](https://github.com/seanghay/BetterTorrent/releases), open it, and drag BetterTorrent to Applications. It updates itself after that.
 
 Requires macOS 15 or later. Runs natively on Apple silicon and Intel.
 
