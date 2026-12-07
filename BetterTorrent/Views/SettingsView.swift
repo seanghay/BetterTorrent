@@ -252,7 +252,7 @@ struct MenuBarSettings: View {
                 Toggle("Keep running in the menu bar when the window is closed", isOn: $keepInMenuBar)
                     .disabled(!showMenuBar)
             } footer: {
-                Text("The menu bar shows live transfer speeds and quick controls.")
+                Text("Click the menu bar icon to see current speeds and quick controls.")
                     .font(.footnote).foregroundStyle(.secondary)
             }
         }

@@ -191,7 +191,11 @@
   .chk.off { background: #fff; box-shadow: inset 0 0 0 1px #00000033; }
 
   .menubar { width: 100%; height: 26px; border-radius: 8px; background: #f2f2f4; box-shadow: inset 0 0 0 .5px #0000001a; display: flex; justify-content: flex-end; align-items: center; gap: 8px; padding: 0 8px; font-size: 12px; white-space: nowrap; }
-  .menubar .item { display: flex; align-items: center; gap: 4px; padding: 2px 6px; width: 80px; justify-content: center; border-radius: 5px; background: #0000001a; font-variant-numeric: tabular-nums; }
+  .mbw { width: 100%; }
+  .mbi { display: grid; place-items: center; width: 26px; height: 20px; border-radius: 5px; background: #0000001f; }
+  .mbmenu { width: 172px; margin: 4px 64px 0 auto; padding: 6px 10px; border-radius: 9px; background: #fff; box-shadow: 0 0 0 .5px #0000001f, 0 2px 10px -2px #0000001f; font-size: 12px; line-height: 18px; }
+  .mbmenu .sp span { display: inline-block; width: 58px; font-variant-numeric: tabular-nums; }
+  .mbmenu .mut { color: var(--ink-3); }
 
   .switch { width: 100%; max-width: 250px; display: flex; flex-direction: column; gap: 10px; }
   .switch div { display: flex; align-items: center; justify-content: space-between; }
@@ -389,7 +393,7 @@
     <figure class="lk rise"><div class="frame g2"><div class="win shot" data-label="screenshots/inspector.png&#10;Inspector on the Files or Peers tab&#10;1600 × 1000"><img src="screenshots/inspector.png" alt="The inspector" loading="lazy" onerror="this.remove()"></div></div>
       <figcaption><b>Inspector.</b> Files, peers, trackers, and pieces for the selected torrent, updated as they change.</figcaption></figure>
     <figure class="lk rise"><div class="frame g3"><div class="win shot" data-label="screenshots/menubar.jpg&#10;Menu bar menu&#10;1600 × 1000"><img src="screenshots/menubar.jpg" alt="BetterTorrent in the menu bar" loading="lazy" onerror="this.remove()"></div></div>
-      <figcaption><b>Menu bar.</b> Close the window and downloads keep running. Current speeds stay in the menu bar.</figcaption></figure>
+      <figcaption><b>Menu bar.</b> Close the window and downloads keep running. Click the icon in the menu bar to see current speeds.</figcaption></figure>
     <figure class="lk rise"><div class="frame g4"><div class="win shot" data-label="screenshots/settings.png&#10;Settings window&#10;1600 × 1000"><img src="screenshots/settings.png" alt="Settings" loading="lazy" onerror="this.remove()"></div></div>
       <figcaption><b>Settings.</b> Speed limits, a schedule for slower hours, seeding limits, and network options.</figcaption></figure>
     <figure class="lk rise"><div class="frame g5"><div class="win shot" data-label="screenshots/dark.png&#10;Main window in Dark Mode&#10;1600 × 1000"><img src="screenshots/dark.png" alt="BetterTorrent in Dark Mode" loading="lazy" onerror="this.remove()"></div></div>
@@ -420,10 +424,11 @@
       </div></div>
       <svg class="ico"><use href="#i-list"/></svg><h3>File selection</h3><p>Skip the files you don’t need, and choose which ones download first.</p></div>
 
-    <div class="card rise"><div class="art"><div class="menubar">
-        <span class="item"><svg width="10" height="10"><use href="#down"/></svg><span id="mb-d">4.2 MB/s</span></span><span class="item"><svg width="10" height="10"><use href="#up"/></svg><span id="mb-u">860 KB/s</span></span><span>9:41 AM</span>
-      </div></div>
-      <svg class="ico"><use href="#i-bar"/></svg><h3>Menu bar</h3><p>Downloads keep going with the window closed. Speeds stay in the menu bar.</p></div>
+    <div class="card rise"><div class="art"><div class="mbw"><div class="menubar">
+        <span class="mbi"><svg width="7" height="11" viewBox="0 0 74 119"><path d="M0 0H20V37.5498L73.2725 57.1846V118.994H0V0ZM20 98.9941H53.2725V71.1279L20 58.8652V98.9941Z" fill="currentColor"/></svg></span><span>9:41 AM</span>
+      </div>
+      <div class="mbmenu"><div class="sp">↓ <span id="mb-d">4.2 MB/s</span> ↑ <span id="mb-u">860 KB/s</span></div><div class="mut">3 downloading, 2 seeding</div></div></div></div>
+      <svg class="ico"><use href="#i-bar"/></svg><h3>Menu bar</h3><p>Downloads keep going with the window closed. Click the icon to check speeds.</p></div>
 
     <div class="card rise"><div class="art"><div class="ncard banner" style="width:100%">
         <img class="ic" src="icon.png" alt=""><div><div class="top"><b>Download Finished</b><time>now</time></div><p>Movie.mkv is ready.</p></div>

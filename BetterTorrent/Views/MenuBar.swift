@@ -5,20 +5,10 @@ struct MenuBarLabel: View {
     @Environment(\.openWindow) private var openWindow
 
     var body: some View {
-        Group {
-            if model.downRate > 0 || model.upRate > 0 {
-                Text("\(Image("MenuBarIcon"))  ↓ \(short(model.downRate))  ↑ \(short(model.upRate))").monospacedDigit()
-            } else {
-                Image("MenuBarIcon")
+        Image("MenuBarIcon")
+            .onAppear {
+                if model.openMainWindow == nil { model.openMainWindow = { openWindow(id: "main") } }
             }
-        }
-        .onAppear {
-            if model.openMainWindow == nil { model.openMainWindow = { openWindow(id: "main") } }
-        }
-    }
-
-    private func short(_ n: Int64) -> String {
-        Fmt.bytes(n).replacingOccurrences(of: " ", with: "")
     }
 }
 
