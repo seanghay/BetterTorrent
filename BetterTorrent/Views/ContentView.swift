@@ -50,22 +50,17 @@ struct ContentView: View {
             }
             .help("Add a torrent")
         }
-        ToolbarItemGroup {
-            Button("Resume", systemImage: "play.fill") { model.resume(model.selection) }
-                .help("Resume selected torrents")
-                .disabled(!model.canResume(model.selection))
-            Button("Pause", systemImage: "pause.fill") { model.pause(model.selection) }
-                .help("Pause selected torrents")
-                .disabled(!model.canPause(model.selection))
-            Button("Remove", systemImage: "trash") { model.removeRequest = RemoveRequest(ids: model.selection, deleteFiles: false) }
-                .help("Remove selected torrents")
-                .disabled(model.selection.isEmpty)
+        ToolbarItem {
+            let pause = model.canPause(model.selection)
+            Button(pause ? "Pause" : "Resume", systemImage: pause ? "pause.fill" : "play.fill") {
+                pause ? model.pause(model.selection) : model.resume(model.selection)
+            }
+            .contentTransition(.symbolEffect(.replace))
+            .help(pause ? "Pause selected torrents" : "Resume selected torrents")
+            .disabled(!pause && !model.canResume(model.selection))
         }
         ToolbarItem {
             SearchButton(text: Binding(get: { model.search }, set: { model.search = $0 }))
-        }
-        ToolbarItem {
-            AltSpeedButton()
         }
         ToolbarItem {
             Button("Inspector", systemImage: "info.circle") { withAnimation(.smooth(duration: 0.25)) { model.showInspector.toggle() } }
@@ -117,16 +112,6 @@ struct Presentations: ViewModifier {
                      secondaryButton: .cancel())
     }
 
-}
-
-struct AltSpeedButton: View {
-    @AppStorage("altSpeed") private var altSpeed = false
-    var body: some View {
-        Toggle(isOn: $altSpeed) {
-            Label("Alternate Speed Limits", systemImage: "tortoise")
-        }
-        .help(altSpeed ? "Turn off alternate speed limits" : "Turn on alternate speed limits")
-    }
 }
 
 struct Sidebar: View {
