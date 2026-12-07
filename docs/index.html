@@ -79,6 +79,8 @@
 
   /* Intro: the hero stays pinned while the clutter around it scatters and the window rises in. */
   .stick { position: relative; }
+  .hero::before { content: ""; position: absolute; z-index: -1; left: 50%; top: -6rem; width: min(1100px, 140vw); height: 46rem; transform: translateX(-50%); pointer-events: none;
+    background: radial-gradient(40% 45% at 35% 40%, #dfe8ff 0%, #0000 70%), radial-gradient(38% 42% at 66% 46%, #ece4ff 0%, #0000 70%), radial-gradient(30% 30% at 50% 70%, #e2f3ff 0%, #0000 70%); opacity: .8; }
   .under { position: absolute; top: 5rem; left: 0; width: 1px; height: 1px; pointer-events: none; }
   .field { position: absolute; inset: 0; z-index: 3; pointer-events: none; display: none; }
   .pw { position: absolute; top: var(--y); width: var(--pw); left: clamp(16px, calc(50% + var(--x)), calc(100% - var(--pw) - 16px));
@@ -156,7 +158,7 @@
 
   /* Feature cards, each drawn with a bit of real Mac UI */
   .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.25rem; }
-  .card { border: 1px solid var(--line); border-radius: 1.5rem; padding: 1.5rem; display: flex; flex-direction: column; overflow: hidden; }
+  .card { border: 1px solid var(--line); border-radius: 1.5rem; padding: 1.5rem; background: linear-gradient(180deg, #f9fafd 0%, #fff 55%); display: flex; flex-direction: column; overflow: hidden; }
   .art { height: 9rem; margin-bottom: 1.5rem; display: flex; align-items: center; justify-content: center; font-size: 13px; line-height: 16px; }
   .ico { width: 18px; height: 18px; margin-bottom: .75rem; }
   .card h3 { font-size: 1.0625rem; font-weight: 600; letter-spacing: -.015em; line-height: 1.25; }
@@ -215,7 +217,7 @@
   .srcs div em { margin-left: auto; font-style: normal; color: #00000080; font-size: 12px; font-variant-numeric: tabular-nums; }
 
   /* Free */
-  .plan { border: 1px solid var(--line); border-radius: 1.5rem; padding: 2rem; display: grid; grid-template-columns: 1fr 1.3fr; gap: 2rem; }
+  .plan { border: 1px solid var(--line); border-radius: 1.5rem; padding: 2rem; background: radial-gradient(60% 90% at 0 0, #eef2ff 0%, #0000 70%), radial-gradient(50% 80% at 100% 100%, #f3eeff 0%, #0000 70%), #fff; display: grid; grid-template-columns: 1fr 1.3fr; gap: 2rem; }
   .plan .price { font-size: 3rem; font-weight: 600; letter-spacing: -.03em; line-height: 1; margin: 1.25rem 0 1rem; }
   .plan .for { color: var(--ink-2); }
   .plan .pnote { color: var(--ink-3); font-size: .875rem; margin: .25rem 0 1.75rem; }
@@ -236,7 +238,7 @@
   .faq details p a, .faq-more a { color: var(--ink-2); text-decoration: underline #00000040; text-underline-offset: .2em; }
   .faq-more { color: var(--ink-3); font-size: .9375rem; padding-top: 1rem; }
 
-  footer { overflow: hidden; border-top: 1px solid var(--line); }
+  footer { overflow: hidden; border-top: 1px solid var(--line); background: linear-gradient(180deg, #fff 0%, #f7f8fb 100%); }
   .f-main { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 2rem; padding-top: 4rem; }
   .f-brand { display: inline-flex; align-items: center; gap: .5rem; font-size: 1.25rem; font-weight: 600; letter-spacing: -.015em; }
   .f-brand img { width: 2rem; height: 2rem; }
@@ -249,7 +251,7 @@
   .f-bottom span:last-child { display: inline-flex; gap: 1.5rem; }
   /* The giant wordmark, cut through its lowercase letters; at the page's end a scroll pulls the rest up. */
   .f-word { max-width: 61.25rem; margin: 0 auto; padding: 0 1.5rem; font-size: 16rem; line-height: .74; height: .46em; overflow: hidden; }
-  .f-word span { display: inline-block; color: #f2f2f4; font-weight: 600; letter-spacing: -.05em; padding-right: .05em; white-space: nowrap; }
+  .f-word span { display: inline-block; color: #ebecf0; font-weight: 600; letter-spacing: -.05em; padding-right: .05em; white-space: nowrap; }
   .f-word i { display: inline-block; width: 0; height: 0; vertical-align: baseline; }
 
   @media (max-width: 1399px) { .pw.side { --k: .84; } }
