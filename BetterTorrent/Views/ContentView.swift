@@ -26,11 +26,11 @@ struct ContentView: View {
                 }
             }
             .clipped()
+            .frame(minWidth: 660, minHeight: 460)
             .navigationTitle("BetterTorrent")
             .navigationSubtitle(subtitle)
             .toolbar { toolbar }
         }
-        .frame(minWidth: 900, minHeight: 460)
         .modifier(Presentations())
         .onAppear { model.openMainWindow = { openWindow(id: "main") } }
     }
@@ -41,7 +41,9 @@ struct ContentView: View {
     private var toolbar: some ToolbarContent {
         // Our own toggle: the system one moves into the sidebar while it opens, overflows, and rebuilds the toolbar.
         ToolbarItem(placement: .navigation) {
-            Button("Sidebar", systemImage: "sidebar.left") { withAnimation { showSidebar.toggle() } }
+            Button("Sidebar", systemImage: "sidebar.left") {
+                NSApp.sendAction(#selector(NSSplitViewController.toggleSidebar(_:)), to: nil, from: nil)
+            }
                 .help(showSidebar ? "Hide Sidebar" : "Show Sidebar")
         }
         ToolbarItem(placement: .navigation) {
