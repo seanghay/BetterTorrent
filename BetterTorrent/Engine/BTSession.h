@@ -137,7 +137,6 @@ typedef NS_ENUM(NSInteger, BTEventKind) {
 - (NSArray<BTFile *> *)files:(NSString *)ident;
 - (NSArray<BTPeer *> *)peers:(NSString *)ident;
 - (NSArray<BTTracker *> *)trackers:(NSString *)ident;
-- (NSData *)pieces:(NSString *)ident;
 
 + (nullable NSString *)createTorrent:(NSString *)source
                               output:(NSString *)output

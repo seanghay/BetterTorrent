@@ -671,16 +671,6 @@ static void ApplyPack(lt::settings_pack &p, NSDictionary *s) {
     return out;
 }
 
-- (NSData *)pieces:(NSString *)ident {
-    auto h = [self handle:ident];
-    if (!h.is_valid()) return [NSData data];
-    auto st = h.status(lt::torrent_handle::query_pieces);
-    NSMutableData *data = [NSMutableData dataWithLength:st.pieces.size()];
-    uint8_t *bytes = (uint8_t *)data.mutableBytes;
-    for (int i = 0; i < st.pieces.size(); i++) bytes[i] = st.pieces.get_bit(lt::piece_index_t(i)) ? 1 : 0;
-    return data;
-}
-
 #pragma mark - Create
 
 + (NSString *)createTorrent:(NSString *)source output:(NSString *)output trackers:(NSArray<NSArray<NSString *> *> *)trackers

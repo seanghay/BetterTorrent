@@ -103,7 +103,7 @@ enum SidebarItem: Hashable {
 }
 
 enum InspectorTab: String, CaseIterable {
-    case general, files, peers, trackers, pieces
+    case general, files, peers, trackers
 }
 
 struct PendingAdd: Identifiable {
@@ -193,7 +193,6 @@ final class AppModel {
     @ObservationIgnored private var fileTreeID = ""
     var peers: [BTPeer] = []
     var trackers: [BTTracker] = []
-    var pieces = Data()
     var downHistory: [Int64] = []
     var upHistory: [Int64] = []
 
@@ -236,14 +235,13 @@ final class AppModel {
         let s = session
         engine.async {
             let update = s.poll()
-            var detail: (BTInfo?, [BTFile]?, [BTPeer]?, [BTTracker]?, Data?) = (nil, nil, nil, nil, nil)
+            var detail: (BTInfo?, [BTFile]?, [BTPeer]?, [BTTracker]?) = (nil, nil, nil, nil)
             if let id {
                 switch tab {
                 case .general: detail.0 = s.info(id)
                 case .files: detail.1 = s.files(id)
                 case .peers: detail.2 = s.peers(id).sorted { $0.downRate + $0.upRate > $1.downRate + $1.upRate }
                 case .trackers: detail.3 = s.trackers(id)
-                case .pieces: detail.0 = s.info(id); detail.4 = s.pieces(id)
                 }
             }
             DispatchQueue.main.async {
@@ -254,7 +252,6 @@ final class AppModel {
                 if let v = detail.1 { self.setFiles(v, id: id) }
                 if let v = detail.2 { self.peers = v }
                 if let v = detail.3 { self.trackers = v }
-                if let v = detail.4 { self.pieces = v }
             }
         }
     }
@@ -407,7 +404,7 @@ final class AppModel {
     // MARK: Detail
 
     private func clearDetail() {
-        info = nil; files = []; peers = []; trackers = []; pieces = Data(); downHistory = []; upHistory = []
+        info = nil; files = []; peers = []; trackers = []; downHistory = []; upHistory = []
         if fileTreeID != selection.first { fileTree = []; fileTreeID = "" }
     }
 

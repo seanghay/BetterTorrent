@@ -46,7 +46,6 @@ It should be indistinguishable from an app Apple ships (think Finder, Mail, Acti
   - Files: tree with progress and priority
   - Peers: IP, client, flags, progress, speeds, country (optional)
   - Trackers: status, seeds/peers, next announce; add/edit/remove
-  - Pieces: compact piece map
 - **Status bar:** global ↓/↑, DHT nodes, connection status, alternate-speed toggle
 - Search/filter field in the toolbar
 

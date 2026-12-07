@@ -27,7 +27,6 @@ struct InspectorView: View {
                     case .files: FilesTab(t: t)
                     case .peers: PeersTab()
                     case .trackers: TrackersTab(t: t)
-                    case .pieces: PiecesTab()
                     }
                 }
                 .frame(minWidth: 0, maxWidth: .infinity, minHeight: 0, maxHeight: .infinity, alignment: .top)
@@ -462,49 +461,11 @@ struct TrackersTab: View {
     }
 }
 
-struct PiecesTab: View {
-    @Environment(AppModel.self) private var model
-
-    var body: some View {
-        let data = model.pieces
-        let have = data.reduce(0) { $0 + Int($1) }
-        VStack(alignment: .leading, spacing: 10) {
-            if data.isEmpty {
-                ContentUnavailableView("No Pieces", systemImage: "square.grid.3x3")
-            } else {
-                Text("\(have) of \(data.count) pieces" + (model.info.map { " · \(Fmt.bytes(Int64($0.pieceSize))) each" } ?? ""))
-                    .font(.callout)
-                    .foregroundStyle(.secondary)
-                Canvas { ctx, size in
-                    let cells = min(data.count, 4096)
-                    let cols = max(1, Int(sqrt(Double(cells) * size.width / max(size.height, 1))))
-                    let rows = (cells + cols - 1) / cols
-                    let w = size.width / CGFloat(cols), h = min(w, size.height / CGFloat(rows))
-                    let per = Double(data.count) / Double(cells)
-                    data.withUnsafeBytes { raw in
-                        let bytes = raw.bindMemory(to: UInt8.self)
-                        for i in 0..<cells {
-                            let lo = Int(Double(i) * per), hi = max(lo + 1, Int(Double(i + 1) * per))
-                            var n = 0
-                            for j in lo..<min(hi, bytes.count) { n += Int(bytes[j]) }
-                            let frac = Double(n) / Double(hi - lo)
-                            let rect = CGRect(x: CGFloat(i % cols) * w, y: CGFloat(i / cols) * h, width: w - 1, height: h - 1)
-                            ctx.fill(Path(rect), with: .color(frac > 0 ? Color.accentColor.opacity(0.25 + 0.75 * frac) : Color.secondary.opacity(0.15)))
-                        }
-                    }
-                }
-            }
-        }
-        .padding(12)
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-    }
-}
-
 // Pure SwiftUI so it shrinks with the panel; the system segmented control has a fixed minimum width.
 struct TabBar: View {
     @Binding var selection: InspectorTab
     @Namespace private var ns
-    private let tabs: [(InspectorTab, String)] = [(.general, "Info"), (.files, "Files"), (.peers, "Peers"), (.trackers, "Trackers"), (.pieces, "Pieces")]
+    private let tabs: [(InspectorTab, String)] = [(.general, "Info"), (.files, "Files"), (.peers, "Peers"), (.trackers, "Trackers")]
 
     var body: some View {
         HStack(spacing: 2) {
