@@ -169,6 +169,13 @@
   .tile { position: relative; height: 66px; padding: 10px 11px; border-radius: 18.5px; background: #00000014; display: flex; flex-direction: column; justify-content: space-between; }
   .tile .c { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; background: var(--t); color: #fff; }
   .tile .t { font-weight: 500; }
+  .tile .c { overflow: hidden; }
+  .tile.dl .c svg { animation: dl 1.6s cubic-bezier(.45,0,.55,1) infinite; }
+  .tile.ul .c svg { animation: dl 1.6s cubic-bezier(.45,0,.55,1) infinite reverse; }
+  @keyframes dl { 0% { transform: translateY(-20px); } 35%, 65% { transform: none; } 100% { transform: translateY(20px); } }
+  .ring circle.p { transition: stroke-dashoffset .25s linear, stroke .6s; }
+  .ring .s { transition: opacity .3s; }
+  @media (prefers-reduced-motion: reduce) { .tile.dl .c svg, .tile.ul .c svg { animation: none; } }
   .tile .n { position: absolute; top: 12px; right: 14px; font-weight: 600; color: #00000080; font-variant-numeric: tabular-nums; }
   .tile.on { background: var(--t); color: #fff; }
   .tile.on .c { background: #fff; color: var(--t); }
@@ -180,8 +187,8 @@
   .chk { width: 14px; height: 14px; border-radius: 4px; flex: none; display: grid; place-items: center; background: var(--accent); color: #fff; }
   .chk.off { background: #fff; box-shadow: inset 0 0 0 1px #00000033; }
 
-  .menubar { width: 100%; height: 26px; border-radius: 8px; background: #f2f2f4; box-shadow: inset 0 0 0 .5px #0000001a; display: flex; justify-content: flex-end; align-items: center; gap: 14px; padding: 0 12px; font-size: 12.5px; }
-  .menubar .item { display: flex; align-items: center; gap: 5px; padding: 2px 7px; border-radius: 5px; background: #0000001a; font-variant-numeric: tabular-nums; }
+  .menubar { width: 100%; height: 26px; border-radius: 8px; background: #f2f2f4; box-shadow: inset 0 0 0 .5px #0000001a; display: flex; justify-content: flex-end; align-items: center; gap: 8px; padding: 0 8px; font-size: 12px; white-space: nowrap; }
+  .menubar .item { display: flex; align-items: center; gap: 4px; padding: 2px 6px; min-width: 76px; border-radius: 5px; background: #0000001a; font-variant-numeric: tabular-nums; }
 
   .switch { width: 100%; max-width: 250px; display: flex; flex-direction: column; gap: 10px; }
   .switch div { display: flex; align-items: center; justify-content: space-between; }
@@ -395,8 +402,8 @@
   <div class="grid">
     <div class="card rise"><div class="art"><div class="tiles">
         <div class="tile on" style="--t:var(--indigo)"><span class="c"><svg width="13" height="13"><use href="#tray"/></svg></span><span class="t">All</span><span class="n">12</span></div>
-        <div class="tile" style="--t:var(--blue)"><span class="c"><svg width="13" height="13"><use href="#down"/></svg></span><span class="t">Downloading</span><span class="n">3</span></div>
-        <div class="tile" style="--t:var(--green)"><span class="c"><svg width="13" height="13"><use href="#up"/></svg></span><span class="t">Seeding</span><span class="n">8</span></div>
+        <div class="tile dl" style="--t:var(--blue)"><span class="c"><svg width="13" height="13"><use href="#down"/></svg></span><span class="t">Downloading</span><span class="n">3</span></div>
+        <div class="tile ul" style="--t:var(--green)"><span class="c"><svg width="13" height="13"><use href="#up"/></svg></span><span class="t">Seeding</span><span class="n">8</span></div>
         <div class="tile" style="--t:#46c3e6"><span class="c"><svg width="13" height="13"><use href="#check"/></svg></span><span class="t">Completed</span><span class="n">9</span></div>
       </div></div>
       <svg class="ico"><use href="#i-sort"/></svg><h3>Sorted for you</h3><p>Downloading, seeding, finished, or stuck. One click shows each.</p></div>
@@ -410,7 +417,7 @@
       <svg class="ico"><use href="#i-list"/></svg><h3>Pick your files</h3><p>Download only what you need, and choose what comes first.</p></div>
 
     <div class="card rise"><div class="art"><div class="menubar">
-        <span class="item"><svg width="10" height="10"><use href="#down"/></svg>4.2 MB/s</span><span>Wed 9:41 AM</span>
+        <span class="item"><svg width="10" height="10"><use href="#down"/></svg><span id="mb-d">4.2 MB/s</span></span><span class="item"><svg width="10" height="10"><use href="#up"/></svg><span id="mb-u">860 KB/s</span></span><span>9:41 AM</span>
       </div></div>
       <svg class="ico"><use href="#i-bar"/></svg><h3>In the menu bar</h3><p>Close the window and keep downloading. Speeds stay in view.</p></div>
 
@@ -433,8 +440,8 @@
       <svg class="ico"><use href="#i-up"/></svg><h3>Seeding goals</h3><p>Share back, then stop on your terms.</p></div>
 
     <div class="card rise"><div class="art"><div style="display:flex;flex-direction:column;align-items:center;gap:14px">
-        <div class="ring"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="27" fill="none" stroke="#0000000f" stroke-width="6"/><circle cx="32" cy="32" r="27" fill="none" stroke="var(--green)" stroke-width="6" stroke-linecap="round" stroke-dasharray="170" stroke-dashoffset="44" transform="rotate(-90 32 32)"/><text x="32" y="36.5" text-anchor="middle" font-size="12" font-weight="600" fill="#1d1d1f">74%</text></svg>
-          <div><b>Ubuntu 24.04</b><span>↓ 8.4 MB/s · ↑ 1.2 MB/s</span></div></div>
+        <div class="ring"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="27" fill="none" stroke="#0000000f" stroke-width="6"/><circle class="p" id="rg-c" cx="32" cy="32" r="27" fill="none" stroke="var(--green)" stroke-width="6" stroke-linecap="round" stroke-dasharray="170" stroke-dashoffset="44" transform="rotate(-90 32 32)"/><text id="rg-t" x="32" y="36.5" text-anchor="middle" font-size="12" font-weight="600" fill="#1d1d1f">74%</text></svg>
+          <div><b>Ubuntu 24.04</b><span class="s" id="rg-s">↓ 8.4 MB/s · ↑ 1.2 MB/s</span></div></div>
         <div class="seg"><span class="on">Info</span><span>Files</span><span>Peers</span><span>Trackers</span></div>
       </div></div>
       <svg class="ico"><use href="#i-info"/></svg><h3>The whole picture</h3><p>Progress, speeds, peers, and trackers in one side panel.</p></div>
@@ -658,6 +665,37 @@
       anim.onfinish = () => { anim = null; if (!opening) d.open = false; };
     });
   });
+
+  // Live transfers in the feature cards: speeds wander, the ring downloads, then seeds, then starts over.
+  (() => {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const $ = id => document.getElementById(id);
+    const ring = $('rg-c'), pct = $('rg-t'), sub = $('rg-s'), md = $('mb-d'), mu = $('mb-u');
+    const fmt = kb => kb >= 1000 ? (kb / 1000).toFixed(1) + ' MB/s' : Math.round(kb) + ' KB/s';
+    const walk = (v, lo, hi) => Math.min(hi, Math.max(lo, v + (Math.random() - .5) * (hi - lo) * .25));
+    let d = 8400, u = 1200, md1 = 4200, mu1 = 860, p = 0, seed = 0, t = 0, timer = 0;
+    const step = () => {
+      t++;
+      if (t % 8 === 0) { md1 = walk(md1, 2600, 6400); mu1 = walk(mu1, 420, 1500); md.textContent = fmt(md1); mu.textContent = fmt(mu1); }
+      if (p < 100) {
+        d = walk(d, 6000, 11000); u = walk(u, 600, 1800);
+        p = Math.min(100, p + d / 11000 * 1.1);
+        ring.style.stroke = 'var(--blue)';
+        pct.textContent = Math.floor(p) + '%';
+        if (t % 4 === 0) sub.textContent = '↓ ' + fmt(d) + ' · ↑ ' + fmt(u);
+      } else if (seed < 50) {
+        if (seed === 0) { ring.style.stroke = 'var(--green)'; pct.textContent = '100%'; }
+        u = walk(u, 900, 2200);
+        if (seed % 4 === 0) sub.textContent = 'Seeding · ↑ ' + fmt(u);
+        seed++;
+      } else { p = 0; seed = 0; }
+      ring.style.strokeDashoffset = 170 * (1 - p / 100);
+    };
+    new IntersectionObserver(es => es.forEach(e => {
+      clearInterval(timer);
+      if (e.isIntersecting) timer = setInterval(step, 125);
+    })).observe(ring.closest('.grid'));
+  })();
 </script>
 </body>
 </html>
