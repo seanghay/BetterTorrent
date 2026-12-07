@@ -5,13 +5,15 @@ struct ContentView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.openWindow) private var openWindow
     @SceneStorage("columns") private var columns = TableColumnCustomization<Torrent>()
+    @SceneStorage("sidebar") private var showSidebar = true
 
     var body: some View {
         @Bindable var model = model
-        NavigationSplitView {
+        NavigationSplitView(columnVisibility: Binding(get: { showSidebar ? .all : .detailOnly }, set: { showSidebar = $0 != .detailOnly })) {
             Sidebar()
                 .frame(minWidth: 0, maxWidth: .infinity, minHeight: 0, maxHeight: .infinity)
                 .navigationSplitViewColumnWidth(min: 220, ideal: 230, max: 300)
+                .toolbar(removing: .sidebarToggle)
         } detail: {
             // Plain side panel, not .inspector: a second split view nested in this one loops AppKit's layout and crashes.
             HStack(spacing: 0) {
@@ -24,11 +26,11 @@ struct ContentView: View {
                 }
             }
             .clipped()
+            .navigationTitle("BetterTorrent")
+            .navigationSubtitle(subtitle)
+            .toolbar { toolbar }
         }
         .frame(minWidth: 900, minHeight: 460)
-        .navigationTitle("BetterTorrent")
-        .navigationSubtitle(subtitle)
-        .toolbar { toolbar }
         .modifier(Presentations())
         .onAppear { model.openMainWindow = { openWindow(id: "main") } }
     }
@@ -37,6 +39,11 @@ struct ContentView: View {
 
     @ToolbarContentBuilder
     private var toolbar: some ToolbarContent {
+        // Our own toggle: the system one moves into the sidebar while it opens, overflows, and rebuilds the toolbar.
+        ToolbarItem(placement: .navigation) {
+            Button("Sidebar", systemImage: "sidebar.left") { withAnimation { showSidebar.toggle() } }
+                .help(showSidebar ? "Hide Sidebar" : "Show Sidebar")
+        }
         ToolbarItem(placement: .navigation) {
             Menu {
                 Button("Open Torrent File…", systemImage: "doc") { model.openPanel() }
