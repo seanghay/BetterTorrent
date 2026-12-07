@@ -3,245 +3,414 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light only">
 <title>BetterTorrent: the torrent app your Mac deserves</title>
-<meta name="description" content="BetterTorrent is a fast, quiet, native torrent app for macOS. Free and open source. No ads, no tracking.">
+<meta name="description" content="A fast, quiet torrent app made only for the Mac. Free and open source. No ads, no tracking.">
 <meta property="og:title" content="BetterTorrent">
-<meta property="og:description" content="The torrent app your Mac deserves. Fast, quiet, and free.">
+<meta property="og:description" content="The torrent app your Mac deserves.">
 <meta property="og:image" content="screenshots/main.png">
 <link rel="icon" href="icon.png">
 <style>
-  :root {
-    --bg: #fbfbfd; --bg2: #f2f2f6; --card: #ffffff; --text: #1d1d1f; --muted: #6e6e73; --line: rgba(0,0,0,.08);
-    --accent: #5b5cf6; --accent2: #2f7bff; --green: #30c159;
-    --shadow: 0 1px 2px rgba(0,0,0,.04), 0 12px 40px rgba(0,0,0,.08);
-  }
-  @media (prefers-color-scheme: dark) {
-    :root { --bg: #0b0b0d; --bg2: #141417; --card: #1a1a1e; --text: #f5f5f7; --muted: #98989d; --line: rgba(255,255,255,.09);
-      --shadow: 0 1px 2px rgba(0,0,0,.4), 0 20px 60px rgba(0,0,0,.5); }
-  }
-  * { box-sizing: border-box; margin: 0; }
+  :root { --ink: #1d1d1f; --ink-2: #0000008c; --ink-3: #00000066; --line: #00000014; --fill: #f5f5f7;
+    --blue: #3b86f8; --orange: #f19342; --green: #64c567; --pink: #eb445a; --gray: #8e8d92; --indigo: #5f55ed; --accent: #0a84ff; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
   html { scroll-behavior: smooth; }
-  body { background: var(--bg); color: var(--text); font: 17px/1.5 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif; -webkit-font-smoothing: antialiased; }
+  body { background: #fff; color: var(--ink); font: 17px/1.5 -apple-system, BlinkMacSystemFont, Inter, "Helvetica Neue", sans-serif; -webkit-font-smoothing: antialiased; }
   a { color: inherit; text-decoration: none; }
-  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
-  h1, h2, h3 { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif; letter-spacing: -.025em; line-height: 1.08; }
-  h1 { font-size: clamp(44px, 7vw, 80px); font-weight: 700; }
-  h2 { font-size: clamp(34px, 4.6vw, 52px); font-weight: 700; }
-  h3 { font-size: 19px; font-weight: 600; letter-spacing: -.01em; }
-  .muted { color: var(--muted); }
-  .grad { background: linear-gradient(100deg, var(--accent), var(--accent2) 60%, #22b8f0); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  img { display: block; }
+  svg { display: block; }
+  .wrap { max-width: 61.25rem; margin: 0 auto; padding: 0 1.5rem; }
+  .h1 { font-size: 3.25rem; font-weight: 600; letter-spacing: -.028em; line-height: 1.06; text-wrap: balance; }
+  .h2 { font-size: 1.75rem; font-weight: 600; letter-spacing: -.022em; line-height: 1.15; text-wrap: balance; }
+  .sub { color: var(--ink-2); font-size: 1.0625rem; text-wrap: balance; }
+  .cta, .cta-alt { display: inline-flex; align-items: center; gap: .45rem; border-radius: 999px; padding: .7rem 1.4rem; font-size: .9375rem; font-weight: 600; line-height: 1; transition: opacity .15s, background .15s; }
+  .cta { background: var(--ink); color: #fff; }
+  .cta:hover { opacity: .85; }
+  .cta-alt { background: var(--fill); }
+  .cta-alt:hover { background: #ebebed; }
 
-  nav { position: sticky; top: 0; z-index: 10; backdrop-filter: saturate(180%) blur(20px); -webkit-backdrop-filter: saturate(180%) blur(20px); background: color-mix(in srgb, var(--bg) 72%, transparent); border-bottom: 1px solid var(--line); }
-  nav .wrap { display: flex; align-items: center; gap: 28px; height: 56px; font-size: 14px; }
-  nav .brand { display: flex; align-items: center; gap: 9px; font-weight: 600; font-size: 15px; margin-right: auto; }
-  nav .brand img { width: 26px; height: 26px; }
-  nav a:not(.brand):not(.btn) { color: var(--muted); }
-  nav a:not(.brand):not(.btn):hover { color: var(--text); }
+  /* Nav: floating glass capsule */
+  .nav { position: fixed; top: 14px; left: 50%; transform: translateX(-50%); z-index: 50; display: flex; align-items: center; gap: 1.6rem;
+    padding: 6px 6px 6px 16px; border-radius: 999px; background: #ffffffb8; backdrop-filter: saturate(180%) blur(18px); -webkit-backdrop-filter: saturate(180%) blur(18px);
+    box-shadow: 0 0 0 .5px #0000001f, 0 8px 30px -10px #00000033; font-size: .875rem; }
+  .nav .brand { display: flex; align-items: center; gap: 8px; font-weight: 600; }
+  .nav .brand img { width: 22px; height: 22px; }
+  .nav .links { display: flex; gap: 1.3rem; color: var(--ink-2); }
+  .nav .links a:hover { color: var(--ink); }
+  .nav .cta { padding: .55rem 1rem; font-size: .8125rem; }
 
-  .btn { display: inline-flex; align-items: center; gap: 8px; padding: 12px 22px; border-radius: 999px; font-weight: 600; font-size: 16px; transition: transform .15s, opacity .15s; }
-  .btn:hover { transform: translateY(-1px); }
-  .btn.primary { background: var(--text); color: var(--bg); }
-  .btn.ghost { color: var(--accent2); }
-  .btn.small { padding: 7px 15px; font-size: 13px; }
-  .btn svg { width: 17px; height: 17px; }
+  /* Hero */
+  .intro { position: relative; overflow-x: clip; padding-bottom: 2rem; }
+  .hero { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; gap: 1rem; text-align: center; padding: 8.5rem 0 3rem; }
+  .hero > img { width: 5rem; height: 5rem; }
+  .actions { display: flex; flex-wrap: wrap; justify-content: center; gap: .75rem; margin-top: .5rem; }
+  .note { display: flex; align-items: center; justify-content: center; gap: .5rem; color: var(--ink-3); font-size: .8125rem; }
+  .note a:hover { text-decoration: underline; text-underline-offset: .2em; }
+  .dot { width: 4px; height: 4px; border-radius: 50%; background: #00000040; }
+  .stage { position: relative; }
+  .window { position: relative; z-index: 2; border-radius: 12px; overflow: hidden; filter: drop-shadow(0 0 .5px #00000059) drop-shadow(0 12px 40px #00000014); }
 
-  .hero { text-align: center; padding: 88px 0 40px; }
-  .badge { display: inline-flex; gap: 8px; align-items: center; padding: 6px 14px; border-radius: 999px; background: var(--card); border: 1px solid var(--line); font-size: 13px; color: var(--muted); margin-bottom: 28px; }
-  .badge b { color: var(--accent); font-weight: 600; }
-  .hero .icon { width: 112px; height: 112px; margin-bottom: 24px; filter: drop-shadow(0 14px 28px rgba(60,60,200,.25)); }
-  .hero p.lead { font-size: clamp(19px, 2.2vw, 23px); color: var(--muted); max-width: 640px; margin: 22px auto 34px; }
-  .ctas { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
-  .req { font-size: 13px; color: var(--muted); margin-top: 18px; }
+  /* Screenshot placeholders: drop the named file into docs/screenshots and it covers the placeholder. */
+  .shot { position: relative; background: var(--fill); }
+  .shot::before { content: attr(data-label); position: absolute; inset: 0; display: grid; place-items: center; text-align: center; white-space: pre-line;
+    font: 500 13px/1.7 ui-monospace, "SF Mono", Menlo, monospace; color: var(--ink-3); padding: 24px;
+    background: repeating-linear-gradient(135deg, transparent 0 12px, #0000000a 12px 13px); }
+  .shot img { position: relative; width: 100%; height: 100%; object-fit: cover; }
+  .window .shot { aspect-ratio: 992 / 830; }
 
-  /* Screenshot placeholders: drop a file at the path shown and it covers the placeholder. */
-  .shot { position: relative; border-radius: 14px; overflow: hidden; background:
-      repeating-linear-gradient(135deg, transparent 0 14px, color-mix(in srgb, var(--accent) 5%, transparent) 14px 28px), var(--bg2);
-    border: 1px dashed color-mix(in srgb, var(--accent) 35%, transparent); box-shadow: var(--shadow); }
-  .shot::after { content: attr(data-label); position: absolute; inset: 0; display: grid; place-items: center; text-align: center; white-space: pre-line;
-    font: 500 14px/1.6 ui-monospace, "SF Mono", Menlo, monospace; color: var(--muted); padding: 20px; }
-  .shot img { position: relative; z-index: 1; display: block; width: 100%; height: 100%; object-fit: cover; background: var(--bg2); }
-  .shot:has(img) { border-style: solid; border-color: var(--line); }
-  .hero .shot { margin: 64px auto 0; aspect-ratio: 16 / 10; max-width: 1040px; border-radius: 18px; }
+  /* Mac notifications drifting around the window */
+  .field { position: absolute; inset: 0; pointer-events: none; z-index: 3; }
+  .pw { position: absolute; left: 50%; top: 0; width: var(--pw); transform: translate(var(--x), var(--y)); }
+  .drift-1 { animation: drift 9s ease-in-out infinite; }
+  .drift-2 { animation: drift 11s ease-in-out -3s infinite; }
+  .drift-3 { animation: drift 13s ease-in-out -6s infinite; }
+  @keyframes drift { 50% { transform: translateY(-8px); } }
+  @media (prefers-reduced-motion: reduce) { .drift-1, .drift-2, .drift-3 { animation: none; } }
+  .ncard { background: #fff; border-radius: .875rem; box-shadow: 0 10px 60px -14px #00000059, 0 0 0 .5px #0000000f; font-size: 13px; line-height: 1.35; text-align: left; }
+  .banner { display: flex; gap: .75rem; align-items: flex-start; padding: .75rem; }
+  .banner > div { flex: 1; min-width: 0; }
+  .banner .top { display: flex; justify-content: space-between; gap: .5rem; }
+  .banner time { color: var(--ink-3); font-size: 12px; }
+  .banner p { color: var(--ink-2); overflow: hidden; text-overflow: ellipsis; }
+  .banner .ic { width: 34px; height: 34px; flex: none; }
+  .banner .bar { height: 4px; border-radius: 2px; margin-top: .5rem; background: #0000001a linear-gradient(var(--accent), var(--accent)) 0 / 62% 100% no-repeat; }
+  .acts { display: flex; justify-content: flex-end; gap: 6px; margin-top: 8px; }
+  .btn { padding: 3px 11px; border-radius: 6px; font-size: 12px; font-weight: 500; background: var(--accent); color: #fff; }
+  .btn.ghost { background: #0000000f; color: var(--ink); }
+  .mark { width: 34px; height: 34px; border-radius: 9px; flex: none; display: grid; place-items: center; color: #fff; }
+  .menu { padding: 5px; width: 100%; }
+  .menu div { padding: 3px 10px; border-radius: 5px; display: flex; justify-content: space-between; }
+  .menu div span { color: var(--ink-3); }
+  .menu .on { background: var(--accent); color: #fff; }
+  .menu .on span { color: #ffffffb3; }
+  .menu hr { border: 0; border-top: 1px solid var(--line); margin: 4px 8px; }
 
-  section { padding: 110px 0; }
-  .head { text-align: center; max-width: 680px; margin: 0 auto 56px; }
-  .head p { font-size: 20px; color: var(--muted); margin-top: 16px; }
+  /* Sections */
+  section { padding-top: 6rem; }
+  .head { display: flex; flex-direction: column; gap: .5rem; margin-bottom: 2rem; }
 
-  .tour { display: grid; gap: 96px; }
-  .row { display: grid; grid-template-columns: 1fr 1.35fr; gap: 56px; align-items: center; }
-  .row:nth-child(even) { grid-template-columns: 1.35fr 1fr; }
-  .row:nth-child(even) .copy { order: 2; }
-  .row .eyebrow { font-size: 14px; font-weight: 600; color: var(--accent); margin-bottom: 10px; }
-  .row h3 { font-size: 32px; letter-spacing: -.02em; line-height: 1.12; margin-bottom: 14px; }
-  .row p { color: var(--muted); font-size: 18px; }
-  .row .shot { aspect-ratio: 4 / 3; }
+  /* Closer look: sideways strip */
+  .track { --edge: calc((100vw - min(100vw, 61.25rem)) / 2 + 1.5rem); display: flex; gap: 1.25rem; overflow-x: auto; scroll-snap-type: x mandatory;
+    padding-inline: var(--edge); scroll-padding-inline: var(--edge); scrollbar-width: none; }
+  .track::-webkit-scrollbar { display: none; }
+  .lk { flex: none; width: min(37.5rem, 100vw - 4rem); scroll-snap-align: start; }
+  .lk .frame { aspect-ratio: 4 / 3; border-radius: 1.5rem; overflow: hidden; }
+  .lk .frame.shot::before { background-color: var(--fill); }
+  .lk figcaption { max-width: 34rem; margin-top: 1.25rem; color: var(--ink-2); font-size: 1.0625rem; text-wrap: pretty; }
+  .lk figcaption b { color: var(--ink); font-weight: 600; }
+  .lk-nav { display: flex; justify-content: flex-end; gap: .5rem; margin-top: 1.5rem; }
+  .lk-nav button { width: 36px; height: 36px; border-radius: 50%; border: 0; background: var(--fill); color: var(--ink); cursor: pointer; display: grid; place-items: center; }
+  .lk-nav button:hover { background: #ebebed; }
+  .lk-nav button:disabled { opacity: .35; cursor: default; }
 
-  .alt { background: var(--bg2); }
-  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
-  .card { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 26px; }
-  .card .ic { width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center; margin-bottom: 16px; color: #fff; font-size: 20px; }
-  .card p { color: var(--muted); font-size: 15px; margin-top: 6px; }
+  /* Feature cards, each drawn with a bit of real Mac UI */
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.25rem; }
+  .card { border: 1px solid var(--line); border-radius: 1.5rem; padding: 1.5rem; display: flex; flex-direction: column; overflow: hidden; }
+  .art { height: 9rem; margin-bottom: 1.5rem; display: flex; align-items: center; justify-content: center; font-size: 13px; line-height: 16px; }
+  .ico { width: 18px; height: 18px; margin-bottom: .5rem; }
+  .card h3 { font-size: 1.0625rem; font-weight: 600; letter-spacing: -.015em; line-height: 1.25; }
+  .card > p { color: var(--ink-2); font-size: .9375rem; margin-top: .5rem; text-wrap: pretty; }
+  .steps .art { height: 13.375rem; }
 
-  .free { text-align: center; }
-  .free .big { font-size: clamp(64px, 11vw, 140px); font-weight: 800; letter-spacing: -.05em; line-height: 1; }
-  .checks { display: flex; gap: 12px 28px; justify-content: center; flex-wrap: wrap; margin: 32px 0 40px; color: var(--muted); }
-  .checks span::before { content: "✓"; color: var(--green); font-weight: 700; margin-right: 8px; }
+  .tiles { display: grid; grid-template-columns: repeat(2, 114px); gap: 8px; }
+  .tile { position: relative; height: 66px; padding: 10px 11px; border-radius: 18.5px; background: #00000014; display: flex; flex-direction: column; justify-content: space-between; }
+  .tile .c { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; background: var(--t); color: #fff; }
+  .tile .t { font-weight: 500; }
+  .tile .n { position: absolute; top: 12px; right: 14px; font-weight: 600; color: #00000080; font-variant-numeric: tabular-nums; }
+  .tile.on { background: var(--t); color: #fff; }
+  .tile.on .c { background: #fff; color: var(--t); }
+  .tile.on .n { color: #fff; }
 
-  .faq { max-width: 760px; margin: 0 auto; }
-  details { border-bottom: 1px solid var(--line); padding: 22px 0; }
-  summary { cursor: pointer; font-weight: 600; font-size: 18px; list-style: none; display: flex; justify-content: space-between; gap: 20px; }
-  summary::-webkit-details-marker { display: none; }
-  summary::after { content: "+"; color: var(--muted); font-weight: 400; font-size: 24px; line-height: 1; transition: transform .2s; }
-  details[open] summary::after { transform: rotate(45deg); }
-  details p { color: var(--muted); margin-top: 12px; }
+  .files { width: 100%; max-width: 250px; }
+  .files div { display: flex; align-items: center; gap: 8px; height: 28px; }
+  .files em { margin-left: auto; font-style: normal; color: var(--ink-3); font-size: 12px; font-variant-numeric: tabular-nums; }
+  .chk { width: 14px; height: 14px; border-radius: 4px; flex: none; display: grid; place-items: center; background: var(--accent); color: #fff; }
+  .chk.off { background: #fff; box-shadow: inset 0 0 0 1px #00000033; }
 
-  .final { text-align: center; padding: 120px 0; }
-  .final img { width: 88px; height: 88px; margin-bottom: 22px; }
-  footer { border-top: 1px solid var(--line); padding: 36px 0 48px; font-size: 13px; color: var(--muted); }
-  footer .wrap { display: flex; gap: 24px; flex-wrap: wrap; }
+  .menubar { width: 100%; height: 26px; border-radius: 8px; background: #f2f2f4; box-shadow: inset 0 0 0 .5px #0000001a; display: flex; justify-content: flex-end; align-items: center; gap: 14px; padding: 0 12px; font-size: 12.5px; }
+  .menubar .item { display: flex; align-items: center; gap: 5px; padding: 2px 7px; border-radius: 5px; background: #0000001a; font-variant-numeric: tabular-nums; }
+
+  .switch { width: 100%; max-width: 250px; display: flex; flex-direction: column; gap: 10px; }
+  .switch div { display: flex; align-items: center; justify-content: space-between; }
+  .switch small { color: var(--ink-3); font-size: 12px; }
+  .tog { width: 32px; height: 19px; border-radius: 10px; background: var(--green); position: relative; flex: none; }
+  .tog::after { content: ""; position: absolute; top: 2px; right: 2px; width: 15px; height: 15px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px #0003; }
+  .tog.off { background: #00000026; }
+  .tog.off::after { right: auto; left: 2px; }
+  .field-sm { padding: 2px 8px; border-radius: 5px; background: #fff; box-shadow: inset 0 0 0 1px #00000026; font-variant-numeric: tabular-nums; }
+
+  .seg { display: flex; padding: 2px; border-radius: 999px; background: #0000000f; font-size: 12px; }
+  .seg span { padding: 3px 9px; border-radius: 999px; }
+  .seg .on { background: var(--accent); color: #fff; font-weight: 600; }
+
+  .ring { display: flex; align-items: center; gap: 14px; }
+  .ring svg { width: 64px; height: 64px; }
+  .ring b { display: block; font-size: 13px; }
+  .ring span { color: var(--ink-2); font-size: 12px; }
+
+  .flow { display: flex; align-items: center; gap: 14px; color: var(--ink-3); }
+  .doc { width: 54px; height: 66px; border-radius: 6px; background: #fff; box-shadow: 0 0 0 .5px #00000026, 0 6px 16px -6px #00000040; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; padding-bottom: 7px; font-size: 9px; font-weight: 600; color: var(--ink-2); }
+  .doc i { width: 26px; height: 26px; border-radius: 7px; margin-bottom: auto; margin-top: 10px; background: var(--fill); display: grid; place-items: center; }
+  .doc.t i { background: var(--indigo); color: #fff; }
+
+  .pop { display: flex; flex-direction: column; gap: 6px; width: 100%; max-width: 230px; }
+  .pop small { color: var(--ink-3); font-size: 12px; }
+  .pop .sel { display: flex; justify-content: space-between; align-items: center; padding: 4px 8px 4px 10px; border-radius: 6px; background: #fff; box-shadow: 0 0 0 .5px #00000026, 0 1px 2px #0000001a; }
+
+  .side { width: 100%; max-width: 250px; }
+  .side b { display: block; height: 22px; padding-left: 2px; font-weight: 600; font-size: 11px; color: var(--ink-3); }
+  .side div { display: flex; align-items: center; height: 30px; }
+  .side div span { width: 24px; margin-right: 8px; display: grid; place-items: center; color: var(--accent); }
+  .side div em { margin-left: auto; font-style: normal; color: #00000080; font-size: 12px; font-variant-numeric: tabular-nums; }
+
+  /* Free */
+  .plan { border: 1px solid var(--line); border-radius: 1.5rem; padding: 2rem; display: grid; grid-template-columns: 1fr 1.3fr; gap: 2rem; }
+  .plan .price { font-size: 3rem; font-weight: 600; letter-spacing: -.03em; line-height: 1; margin: .75rem 0 .5rem; }
+  .plan .for { color: var(--ink-2); }
+  .plan .pnote { color: var(--ink-3); font-size: .875rem; margin-bottom: 1.5rem; }
+  .plan ul { list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: .55rem 1.5rem; align-content: start; font-size: .9375rem; }
+  .plan li { display: flex; gap: .55rem; align-items: baseline; }
+  .plan li::before { content: ""; flex: none; width: 14px; height: 14px; transform: translateY(2px); background: no-repeat center / contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 8.5l3.2 3L13 4.5' fill='none' stroke='%231d1d1f' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+
+  /* FAQ */
+  .faq details { border-top: 1px solid var(--line); padding: 1.1rem 0; }
+  .faq details:last-child { border-bottom: 1px solid var(--line); }
+  .faq summary { cursor: pointer; list-style: none; display: flex; justify-content: space-between; gap: 1rem; font-weight: 600; font-size: 1.0625rem; }
+  .faq summary::-webkit-details-marker { display: none; }
+  .faq summary::after { content: ""; width: 10px; height: 10px; flex: none; margin-top: 6px; border-right: 1.6px solid var(--ink-3); border-bottom: 1.6px solid var(--ink-3); transform: rotate(45deg); transition: transform .2s; }
+  .faq details[open] summary::after { transform: rotate(-135deg); margin-top: 10px; }
+  .faq p { color: var(--ink-2); margin-top: .5rem; max-width: 44rem; }
+  .faq a { color: var(--accent); }
+
+  .end { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 1rem; padding: 7rem 0 6rem; }
+  .end img { width: 4rem; height: 4rem; }
+  footer { border-top: 1px solid var(--line); padding: 2rem 0 3rem; font-size: .8125rem; color: var(--ink-3); }
+  footer .wrap { display: flex; gap: 1.5rem; flex-wrap: wrap; }
   footer .wrap > :first-child { margin-right: auto; }
-  footer a:hover { color: var(--text); }
+  footer a:hover { color: var(--ink); }
 
-  @media (max-width: 820px) {
-    nav a.hide { display: none; }
-    .row, .row:nth-child(even) { grid-template-columns: 1fr; gap: 28px; }
-    .row:nth-child(even) .copy { order: 0; }
-    .grid { grid-template-columns: 1fr; }
-    section { padding: 80px 0; }
+  @media (max-width: 1560px) { .field .side-card { display: none; } }
+  @media (max-width: 860px) {
+    .h1 { font-size: 2.5rem; }
+    .nav .links { display: none; }
+    .field { display: none; }
+    .grid { grid-template-columns: 1fr 1fr; }
+    .plan { grid-template-columns: 1fr; }
   }
-  .reveal { opacity: 0; transform: translateY(16px); transition: opacity .7s ease, transform .7s ease; }
-  .reveal.in { opacity: 1; transform: none; }
-  @media (prefers-reduced-motion: reduce) { .reveal { opacity: 1; transform: none; transition: none; } }
+  @media (max-width: 600px) { .grid { grid-template-columns: 1fr; } .plan ul { grid-template-columns: 1fr; } }
 </style>
 </head>
 <body>
 
-<nav>
-  <div class="wrap">
-    <a class="brand" href="#"><img src="icon.png" alt="">BetterTorrent</a>
-    <a class="hide" href="#tour">Tour</a>
-    <a class="hide" href="#features">Features</a>
-    <a class="hide" href="#faq">FAQ</a>
-    <a class="hide" href="https://github.com/seanghay/BetterTorrent">GitHub</a>
-    <a class="btn primary small" href="https://github.com/seanghay/BetterTorrent/releases/latest">Download</a>
-  </div>
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="down" viewBox="0 0 16 16"><path d="M8 2.5v10M3.5 8.5 8 13l4.5-4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="up" viewBox="0 0 16 16"><path d="M8 13.5v-10M3.5 7.5 8 3l4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="check" viewBox="0 0 16 16"><path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="tray" viewBox="0 0 16 16"><path d="M2 9.5h3.5l1 1.5h3l1-1.5H14M3.2 4h9.6L14 9.5V13H2V9.5z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></symbol>
+  <symbol id="arrow" viewBox="0 0 16 16"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="chev" viewBox="0 0 16 16"><path d="M5 6.5 8 9.5l3-3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="apple" viewBox="0 0 24 24"><path fill="currentColor" d="M16.4 12.6c0-2.6 2.1-3.8 2.2-3.9-1.2-1.8-3.1-2-3.7-2-1.6-.2-3.1.9-3.9.9-.8 0-2-.9-3.4-.9-1.7 0-3.3 1-4.2 2.6-1.8 3.1-.5 7.7 1.3 10.2.9 1.2 1.9 2.6 3.2 2.6 1.3-.1 1.8-.8 3.3-.8s2 .8 3.4.8c1.4 0 2.3-1.3 3.1-2.5 1-1.4 1.4-2.8 1.4-2.9 0 0-2.7-1-2.7-4.1zM13.9 5c.7-.9 1.2-2 1-3.2-1 0-2.3.7-3 1.6-.7.8-1.2 2-1.1 3.1 1.2.1 2.3-.6 3.1-1.5z"/></symbol>
+  <symbol id="i-sort" viewBox="0 0 18 18"><rect x="2.5" y="2.5" width="5.5" height="5.5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="10" y="2.5" width="5.5" height="5.5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="2.5" y="10" width="5.5" height="5.5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="10" y="10" width="5.5" height="5.5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/></symbol>
+  <symbol id="i-list" viewBox="0 0 18 18"><path d="M6.5 4.5h9M6.5 9h9M6.5 13.5h9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="3" cy="4.5" r="1.1" fill="currentColor"/><circle cx="3" cy="9" r="1.1" fill="currentColor"/><circle cx="3" cy="13.5" r="1.1" fill="currentColor"/></symbol>
+  <symbol id="i-bar" viewBox="0 0 18 18"><rect x="1.5" y="3" width="15" height="12" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M1.5 6.5h15" stroke="currentColor" stroke-width="1.5"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 18 18"><path d="M4.5 12.5V8a4.5 4.5 0 0 1 9 0v4.5l1.2 1.5H3.3zM7.3 15.5a1.8 1.8 0 0 0 3.4 0" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 18 18"><path d="M14.5 11.2A6 6 0 0 1 6.8 3.5a6 6 0 1 0 7.7 7.7z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></symbol>
+  <symbol id="i-up" viewBox="0 0 18 18"><circle cx="9" cy="9" r="6.8" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M9 12.5v-7M6 8.3 9 5.3l3 3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-info" viewBox="0 0 18 18"><rect x="1.5" y="3" width="15" height="12" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M11.5 3v12" stroke="currentColor" stroke-width="1.5"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 18 18"><path d="M5 2.5h5.5l3.5 3.5v9.5H5z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M9.5 8.5v5M7 11h5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 18 18"><rect x="3.5" y="8" width="11" height="8" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6 8V5.8a3 3 0 0 1 6 0V8" fill="none" stroke="currentColor" stroke-width="1.5"/></symbol>
+  <symbol id="i-link" viewBox="0 0 18 18"><path d="M7.5 10.5l3-3M8 5.2l1.3-1.3a3 3 0 0 1 4.3 4.3L12.3 9.5M10 12.8l-1.3 1.3a3 3 0 0 1-4.3-4.3L5.7 8.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 18 18"><path d="M14.5 9A5.5 5.5 0 1 1 12.9 5M13.2 2.2v3.2H10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</svg>
+
+<nav class="nav" aria-label="BetterTorrent">
+  <a class="brand" href="#"><img src="icon.png" alt="">BetterTorrent</a>
+  <div class="links"><a href="#look">Tour</a><a href="#features">Features</a><a href="#faq">FAQ</a><a href="https://github.com/seanghay/BetterTorrent">GitHub</a></div>
+  <a class="cta" href="https://github.com/seanghay/BetterTorrent/releases/latest"><svg width="13" height="13"><use href="#apple"/></svg>Download</a>
 </nav>
 
-<header class="hero wrap">
-  <a class="badge" href="https://github.com/seanghay/BetterTorrent/releases/latest"><b>New</b> Version 1.1 is here →</a><br>
-  <img class="icon" src="icon.png" alt="BetterTorrent icon">
-  <h1>The torrent app<br><span class="grad">your Mac deserves.</span></h1>
-  <p class="lead">Fast, quiet, and built to feel right at home. No ads. No tracking. No clutter.</p>
-  <div class="ctas">
-    <a class="btn primary" href="https://github.com/seanghay/BetterTorrent/releases/latest">
-      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M16.4 12.6c0-2.6 2.1-3.8 2.2-3.9-1.2-1.8-3.1-2-3.7-2-1.6-.2-3.1.9-3.9.9-.8 0-2-.9-3.4-.9-1.7 0-3.3 1-4.2 2.6-1.8 3.1-.5 7.7 1.3 10.2.9 1.2 1.9 2.6 3.2 2.6 1.3-.1 1.8-.8 3.3-.8s2 .8 3.4.8c1.4 0 2.3-1.3 3.1-2.5 1-1.4 1.4-2.8 1.4-2.9 0 0-2.7-1-2.7-4.1zM13.9 5c.7-.9 1.2-2 1-3.2-1 0-2.3.7-3 1.6-.7.8-1.2 2-1.1 3.1 1.2.1 2.3-.6 3.1-1.5z"/></svg>
-      Download for Mac
-    </a>
-    <a class="btn ghost" href="#tour">Take the tour ›</a>
-  </div>
-  <p class="req">Free · macOS 15 or later · Apple silicon and Intel</p>
-  <div class="shot" data-label="screenshots/main.png&#10;Main window with a few torrents and the inspector open&#10;2880 × 1800"><img src="screenshots/main.png" alt="BetterTorrent main window" onerror="this.remove()"></div>
-</header>
+<main>
+<div class="intro">
+  <section class="wrap hero" id="top">
+    <img src="icon.png" alt="" width="80" height="80">
+    <h1 class="h1">The torrent app<br>your Mac deserves.</h1>
+    <p class="sub" style="max-width:32rem">Fast, quiet, and made only for the Mac. Add a torrent, pick your files, and get on with your day.</p>
+    <div class="actions">
+      <a class="cta" href="https://github.com/seanghay/BetterTorrent/releases/latest">Download for Mac</a>
+      <a class="cta-alt" href="#look">Learn more</a>
+    </div>
+    <p class="note"><a href="https://github.com/seanghay/BetterTorrent/releases">What’s new in 1.1</a><span class="dot"></span><span>Free</span><span class="dot"></span><span>For macOS 15 (Sequoia) or later</span></p>
+  </section>
 
-<section id="tour">
-  <div class="wrap">
-    <div class="head reveal">
-      <h2>Take a closer look.</h2>
-      <p>Everything you need, right where you expect it.</p>
+  <div class="wrap stage">
+    <div class="window">
+      <div class="shot" data-label="screenshots/main.png&#10;Main window, a few torrents, inspector open&#10;1984 × 1660"><img src="screenshots/main.png" alt="The BetterTorrent window: torrents sorted in the sidebar, details in the inspector" onerror="this.remove()"></div>
     </div>
-    <div class="tour">
-      <div class="row reveal">
-        <div class="copy">
-          <div class="eyebrow">Add</div>
-          <h3>Drop it in. Pick what you want.</h3>
-          <p>Drag in a file, paste a magnet link, or double-click. Choose exactly which files to download before it starts.</p>
-        </div>
-        <div class="shot" data-label="screenshots/add.png&#10;Add Torrent sheet with file picker&#10;1600 × 1200"><img src="screenshots/add.png" alt="Adding a torrent" onerror="this.remove()"></div>
-      </div>
-      <div class="row reveal">
-        <div class="copy">
-          <div class="eyebrow">Inspect</div>
-          <h3>Every detail, one click away.</h3>
-          <p>Files, peers, trackers, and pieces, all in a clean side panel. Live speed graphs show what's happening at a glance.</p>
-        </div>
-        <div class="shot" data-label="screenshots/inspector.png&#10;Inspector panel showing Files or Peers&#10;1600 × 1200"><img src="screenshots/inspector.png" alt="The inspector" onerror="this.remove()"></div>
-      </div>
-      <div class="row reveal">
-        <div class="copy">
-          <div class="eyebrow">Menu bar</div>
-          <h3>Close the window. It keeps going.</h3>
-          <p>BetterTorrent lives in your menu bar, shows your speeds, and tells you the moment a download finishes.</p>
-        </div>
-        <div class="shot" data-label="screenshots/menubar.png&#10;Menu bar popover&#10;1600 × 1200"><img src="screenshots/menubar.png" alt="Menu bar" onerror="this.remove()"></div>
-      </div>
-      <div class="row reveal">
-        <div class="copy">
-          <div class="eyebrow">Settings</div>
-          <h3>Simple by default. Powerful when you need it.</h3>
-          <p>Speed limits, quiet hours, seeding goals, proxies, and IP filters, in settings that look like the rest of your Mac.</p>
-        </div>
-        <div class="shot" data-label="screenshots/settings.png&#10;Settings window&#10;1600 × 1200"><img src="screenshots/settings.png" alt="Settings" onerror="this.remove()"></div>
-      </div>
+
+    <div class="field" aria-hidden="true">
+      <div class="pw side-card" style="--x:-760px; --y:40px; --pw:300px"><div class="drift-1"><div class="ncard banner">
+        <img class="ic" src="icon.png" alt=""><div><div class="top"><b>Download Finished</b><time>now</time></div><p>debian-13.8.0-amd64-DVD-1.iso is ready.</p></div>
+      </div></div></div>
+      <div class="pw side-card" style="--x:-720px; --y:190px; --pw:260px"><div class="drift-2"><div class="ncard banner">
+        <img class="ic" src="icon.png" alt=""><div><div class="top"><b>Ubuntu 24.04</b><time>2m ago</time></div><p>Downloading · 62%</p><div class="bar"></div></div>
+      </div></div></div>
+      <div class="pw side-card" style="--x:-700px; --y:330px; --pw:230px"><div class="drift-3"><div class="ncard menu">
+        <div class="on">Open Torrent File…<span>⌘O</span></div><div>Add Magnet Link…<span>⌘U</span></div><hr><div>Create Torrent…<span>⌘N</span></div>
+      </div></div></div>
+      <div class="pw side-card" style="--x:470px; --y:60px; --pw:290px"><div class="drift-3"><div class="ncard banner">
+        <span class="mark" style="background:var(--accent)"><svg width="18" height="18"><use href="#i-link"/></svg></span><div><div class="top"><b>Safari</b><time>now</time></div><p>Open this magnet link in BetterTorrent?</p><div class="acts"><span class="btn ghost">Cancel</span><span class="btn">Open</span></div></div>
+      </div></div></div>
+      <div class="pw side-card" style="--x:500px; --y:230px; --pw:250px"><div class="drift-1"><div class="ncard banner">
+        <img class="ic" src="icon.png" alt=""><div><div class="top"><b>BetterTorrent 1.1</b><time>now</time></div><p>A new version is ready. Relaunch to update.</p></div>
+      </div></div></div>
+      <div class="pw side-card" style="--x:480px; --y:370px; --pw:240px"><div class="drift-2"><div class="ncard banner" style="align-items:center">
+        <div><b>Alternate Speed Limits</b><p>On until 7:00 AM</p></div><span class="tog"></span>
+      </div></div></div>
     </div>
+  </div>
+</div>
+
+<section id="look">
+  <div class="wrap head"><h2 class="h2">Take a closer look.</h2></div>
+  <div class="track" id="track">
+    <figure class="lk"><div class="frame shot" data-label="screenshots/add.png&#10;Add Torrent sheet with files ticked&#10;1600 × 1200"><img src="screenshots/add.png" alt="Adding a torrent" loading="lazy" onerror="this.remove()"></div>
+      <figcaption><b>Pick only what you want.</b> See every file before the download starts, and skip the ones you don’t need.</figcaption></figure>
+    <figure class="lk"><div class="frame shot" data-label="screenshots/inspector.png&#10;Inspector on the Files or Peers tab&#10;1600 × 1200"><img src="screenshots/inspector.png" alt="The inspector" loading="lazy" onerror="this.remove()"></div>
+      <figcaption><b>Every detail, one click away.</b> Files, peers, trackers, and pieces in a side panel, with live speeds.</figcaption></figure>
+    <figure class="lk"><div class="frame shot" data-label="screenshots/menubar.png&#10;Menu bar popover&#10;1600 × 1200"><img src="screenshots/menubar.png" alt="BetterTorrent in the menu bar" loading="lazy" onerror="this.remove()"></div>
+      <figcaption><b>Close the window. It keeps going.</b> Your speeds stay in the menu bar until the last download is done.</figcaption></figure>
+    <figure class="lk"><div class="frame shot" data-label="screenshots/settings.png&#10;Settings window&#10;1600 × 1200"><img src="screenshots/settings.png" alt="Settings" loading="lazy" onerror="this.remove()"></div>
+      <figcaption><b>Settings that look like your Mac.</b> Speed limits, quiet hours, seeding goals, and network options.</figcaption></figure>
+    <figure class="lk"><div class="frame shot" data-label="screenshots/dark.png&#10;Main window in Dark Mode&#10;1600 × 1200"><img src="screenshots/dark.png" alt="BetterTorrent in Dark Mode" loading="lazy" onerror="this.remove()"></div>
+      <figcaption><b>Light or dark.</b> It follows your Mac, or you pick.</figcaption></figure>
+  </div>
+  <div class="wrap lk-nav">
+    <button type="button" id="prev" aria-label="Previous" disabled><svg width="16" height="16" style="transform:rotate(90deg)"><use href="#chev"/></svg></button>
+    <button type="button" id="next" aria-label="Next"><svg width="16" height="16" style="transform:rotate(-90deg)"><use href="#chev"/></svg></button>
   </div>
 </section>
 
-<section id="features" class="alt">
-  <div class="wrap">
-    <div class="head reveal">
-      <h2>Small app. Big list.</h2>
-      <p>All the good stuff, none of the noise.</p>
-    </div>
-    <div class="grid reveal">
-      <div class="card"><div class="ic" style="background:#5b5cf6">⚡︎</div><h3>Fast</h3><p>Opens instantly and stays light in the background.</p></div>
-      <div class="card"><div class="ic" style="background:#2f7bff">☰</div><h3>Choose your files</h3><p>Skip what you don't need. Set priorities for the rest.</p></div>
-      <div class="card"><div class="ic" style="background:#ff9f0a">🐢</div><h3>Quiet hours</h3><p>Slow things down on a schedule, or with one click.</p></div>
-      <div class="card"><div class="ic" style="background:#30c159">↑</div><h3>Seeding goals</h3><p>Stop sharing at a ratio or after a set time.</p></div>
-      <div class="card"><div class="ic" style="background:#ff375f">🔔</div><h3>Notifications</h3><p>Know the moment a download is ready.</p></div>
-      <div class="card"><div class="ic" style="background:#64d2ff">＋</div><h3>Create torrents</h3><p>Share your own files in a few clicks.</p></div>
-      <div class="card"><div class="ic" style="background:#bf5af2">🔒</div><h3>Private by design</h3><p>Encryption, proxy support, and IP filters built in.</p></div>
-      <div class="card"><div class="ic" style="background:#8e8e93">◐</div><h3>Light and dark</h3><p>Follows your Mac, or pick your favorite.</p></div>
-      <div class="card"><div class="ic" style="background:#0a84ff">↻</div><h3>Updates itself</h3><p>New versions arrive quietly. No hunting for downloads.</p></div>
-    </div>
+<section class="wrap" id="features">
+  <div class="head"><h2 class="h2">Everything you need. Nothing you don’t.</h2></div>
+  <div class="grid">
+    <div class="card"><div class="art"><div class="tiles">
+        <div class="tile on" style="--t:var(--indigo)"><span class="c"><svg width="13" height="13"><use href="#tray"/></svg></span><span class="t">All</span><span class="n">12</span></div>
+        <div class="tile" style="--t:var(--blue)"><span class="c"><svg width="13" height="13"><use href="#down"/></svg></span><span class="t">Downloading</span><span class="n">3</span></div>
+        <div class="tile" style="--t:var(--green)"><span class="c"><svg width="13" height="13"><use href="#up"/></svg></span><span class="t">Seeding</span><span class="n">8</span></div>
+        <div class="tile" style="--t:#46c3e6"><span class="c"><svg width="13" height="13"><use href="#check"/></svg></span><span class="t">Completed</span><span class="n">9</span></div>
+      </div></div>
+      <svg class="ico"><use href="#i-sort"/></svg><h3>Sorted for you</h3><p>Downloading, seeding, finished, or stuck. One click shows each.</p></div>
+
+    <div class="card"><div class="art"><div class="files">
+        <div><span class="chk"><svg width="9" height="9"><use href="#check"/></svg></span>Movie.mkv<em>3.2 GB</em></div>
+        <div><span class="chk"><svg width="9" height="9"><use href="#check"/></svg></span>Subtitles.srt<em>84 KB</em></div>
+        <div><span class="chk off"></span>Sample.mkv<em>48 MB</em></div>
+        <div><span class="chk off"></span>Poster.jpg<em>1.1 MB</em></div>
+      </div></div>
+      <svg class="ico"><use href="#i-list"/></svg><h3>Pick your files</h3><p>Download only what you need, and choose what comes first.</p></div>
+
+    <div class="card"><div class="art"><div class="menubar">
+        <span class="item"><svg width="10" height="10"><use href="#down"/></svg>4.2 MB/s</span><span>Wed 9:41 AM</span>
+      </div></div>
+      <svg class="ico"><use href="#i-bar"/></svg><h3>In the menu bar</h3><p>Close the window and keep downloading. Speeds stay in view.</p></div>
+
+    <div class="card"><div class="art"><div class="ncard banner" style="width:100%">
+        <img class="ic" src="icon.png" alt=""><div><div class="top"><b>Download Finished</b><time>now</time></div><p>Movie.mkv is ready.</p></div>
+      </div></div>
+      <svg class="ico"><use href="#i-bell"/></svg><h3>Knows when it’s done</h3><p>A notification the moment a download is ready.</p></div>
+
+    <div class="card"><div class="art"><div class="switch">
+        <div><span>Alternate Speed Limits</span><span class="tog"></span></div>
+        <div><span>Turn on automatically</span><span class="tog"></span></div>
+        <small>Every day from 9:00 AM to 6:00 PM</small>
+      </div></div>
+      <svg class="ico"><use href="#i-moon"/></svg><h3>Quiet hours</h3><p>Slow down while you work. Full speed again after.</p></div>
+
+    <div class="card"><div class="art"><div class="switch">
+        <div><span>Stop seeding at ratio</span><span class="field-sm">2.0</span></div>
+        <div><span>Stop seeding after</span><span class="field-sm">3 days</span></div>
+      </div></div>
+      <svg class="ico"><use href="#i-up"/></svg><h3>Seeding goals</h3><p>Share back, then stop on your terms.</p></div>
+
+    <div class="card"><div class="art"><div style="display:flex;flex-direction:column;align-items:center;gap:14px">
+        <div class="ring"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="27" fill="none" stroke="#0000000f" stroke-width="6"/><circle cx="32" cy="32" r="27" fill="none" stroke="var(--green)" stroke-width="6" stroke-linecap="round" stroke-dasharray="170" stroke-dashoffset="44" transform="rotate(-90 32 32)"/><text x="32" y="36.5" text-anchor="middle" font-size="12" font-weight="600" fill="#1d1d1f">74%</text></svg>
+          <div><b>Ubuntu 24.04</b><span>↓ 8.4 MB/s · ↑ 1.2 MB/s</span></div></div>
+        <div class="seg"><span class="on">Info</span><span>Files</span><span>Peers</span><span>Trackers</span></div>
+      </div></div>
+      <svg class="ico"><use href="#i-info"/></svg><h3>The whole picture</h3><p>Progress, speeds, peers, and trackers in one side panel.</p></div>
+
+    <div class="card"><div class="art"><div class="flow">
+        <div class="doc"><i><svg width="14" height="14"><use href="#i-sort"/></svg></i>Holiday</div>
+        <svg width="18" height="18"><use href="#arrow"/></svg>
+        <div class="doc t"><i><svg width="14" height="14"><use href="#down"/></svg></i>.torrent</div>
+      </div></div>
+      <svg class="ico"><use href="#i-plus"/></svg><h3>Share your own</h3><p>Turn any file or folder into a torrent in a few clicks.</p></div>
+
+    <div class="card"><div class="art"><div class="pop">
+        <small>Encryption</small><div class="sel">Prefer encrypted<svg width="12" height="12"><use href="#chev"/></svg></div>
+        <small style="margin-top:6px">Proxy</small><div class="sel">SOCKS5<svg width="12" height="12"><use href="#chev"/></svg></div>
+      </div></div>
+      <svg class="ico"><use href="#i-lock"/></svg><h3>Private by design</h3><p>Encryption, proxies, and IP blocklists are built in.</p></div>
   </div>
 </section>
 
-<section class="free">
-  <div class="wrap reveal">
-    <div class="big grad">Free.</div>
-    <h2 style="margin-top:12px">Really free.</h2>
-    <div class="checks">
-      <span>No ads</span><span>No tracking</span><span>No account</span><span>No bundled extras</span><span>Open source</span>
-    </div>
-    <div class="ctas">
-      <a class="btn primary" href="https://github.com/seanghay/BetterTorrent/releases/latest">Download for Mac</a>
-      <a class="btn ghost" href="https://github.com/seanghay/BetterTorrent">View the source ›</a>
-    </div>
+<section class="wrap steps" id="how">
+  <div class="head"><h2 class="h2">Nothing to set up.</h2></div>
+  <div class="grid">
+    <div class="card"><div class="art"><div class="ncard menu" style="width:230px">
+        <div class="on">Open Torrent File…<span>⌘O</span></div><div>Add Magnet Link…<span>⌘U</span></div><hr><div>Create Torrent…<span>⌘N</span></div>
+      </div></div>
+      <h3>Add a torrent</h3><p>Drop a file on the window, double-click it, or click a magnet link.</p></div>
+    <div class="card"><div class="art"><div class="side">
+        <b>Trackers</b>
+        <div><span><svg width="14" height="14"><use href="#i-link"/></svg></span>tracker.opentrackr.org<em>6</em></div>
+        <div><span><svg width="14" height="14"><use href="#i-link"/></svg></span>torrent.ubuntu.com<em>2</em></div>
+        <div><span><svg width="14" height="14"><use href="#i-link"/></svg></span>bttracker.debian.org<em>1</em></div>
+      </div></div>
+      <h3>No account needed</h3><p>No sign-up, no setup. Ports and peers are handled for you.</p></div>
+    <div class="card"><div class="art"><div class="ncard banner" style="width:100%">
+        <img class="ic" src="icon.png" alt=""><div><div class="top"><b>Download Finished</b><time>now</time></div><p>Show in Finder</p></div>
+      </div></div>
+      <h3>Get on with your day</h3><p>It works quietly in the background and tells you when it’s done.</p></div>
   </div>
 </section>
 
-<section id="faq" class="alt">
-  <div class="wrap">
-    <div class="head reveal"><h2>Questions.</h2></div>
-    <div class="faq reveal">
-      <details><summary>Is it really free?</summary><p>Yes. BetterTorrent is free and open source. There are no ads, no paid tiers, and nothing bundled in the installer.</p></details>
-      <details><summary>Does it track me?</summary><p>No. There's no analytics and no account. The only thing it checks online on its own is whether a new version is out.</p></details>
-      <details><summary>Which Macs does it run on?</summary><p>Any Mac with macOS 15 Sequoia or later. It runs natively on both Apple silicon and Intel.</p></details>
-      <details><summary>How do I install it?</summary><p>Download the .dmg, open it, and drag BetterTorrent to Applications. After that it updates itself.</p></details>
-      <details><summary>Can I open magnet links from my browser?</summary><p>Yes. Click a magnet link and BetterTorrent picks it up. You can also paste one or drag a .torrent file onto the window.</p></details>
-      <details><summary>Where's the source code?</summary><p>On <a href="https://github.com/seanghay/BetterTorrent" style="color:var(--accent2)">GitHub</a>. Issues and pull requests are welcome.</p></details>
+<section class="wrap" id="free">
+  <div class="head"><h2 class="h2">Free. Really.</h2></div>
+  <div class="plan">
+    <div>
+      <h3>BetterTorrent</h3>
+      <p class="price">$0</p>
+      <p class="for">Free and open source. Every feature, on every Mac.</p>
+      <p class="pnote">No account needed. No ads, ever.</p>
+      <a class="cta" href="https://github.com/seanghay/BetterTorrent/releases/latest">Download for Mac</a>
     </div>
+    <ul>
+      <li>Sorted for you</li><li>Pick your files</li><li>In the menu bar</li><li>Notifications</li>
+      <li>Quiet hours</li><li>Seeding goals</li><li>Create torrents</li><li>Magnet links</li>
+      <li>Encryption and proxies</li><li>IP blocklists</li><li>Light and dark</li><li>Updates itself</li>
+      <li>Apple silicon and Intel</li><li>No tracking</li>
+    </ul>
   </div>
 </section>
 
-<section class="final">
-  <div class="wrap reveal">
-    <img src="icon.png" alt="">
-    <h2>Ready when you are.</h2>
-    <p class="muted" style="font-size:20px;margin:14px 0 30px">Download BetterTorrent and give your Mac the torrent app it deserves.</p>
-    <a class="btn primary" href="https://github.com/seanghay/BetterTorrent/releases/latest">Download for Mac</a>
-  </div>
+<section class="wrap faq" id="faq">
+  <div class="head"><h2 class="h2">Frequently asked questions.</h2></div>
+  <details><summary>Is it really free?</summary><p>Yes. BetterTorrent is free and open source. There are no ads, no paid tier, and nothing extra in the installer.</p></details>
+  <details><summary>What leaves my Mac?</summary><p>Only what torrents need: your connections to trackers and peers. BetterTorrent has no analytics and no account. Besides torrents, it only checks whether a new version is out.</p></details>
+  <details><summary>Which Macs does it run on?</summary><p>Any Mac with macOS 15 (Sequoia) or later, on Apple silicon or Intel.</p></details>
+  <details><summary>How do I install it?</summary><p>Download the .dmg, open it, and drag BetterTorrent to Applications. After that, it updates itself.</p></details>
+  <details><summary>Does it open magnet links and .torrent files?</summary><p>Yes. Click a magnet link in your browser or double-click a .torrent file and BetterTorrent opens it.</p></details>
+  <details><summary>Where’s the source code?</summary><p>On <a href="https://github.com/seanghay/BetterTorrent">GitHub</a>. Issues and pull requests are welcome.</p></details>
 </section>
+
+<section class="wrap end">
+  <img src="icon.png" alt="">
+  <h2 class="h2">Ready when you are.</h2>
+  <div class="actions"><a class="cta" href="https://github.com/seanghay/BetterTorrent/releases/latest">Download for Mac</a></div>
+  <p class="note">Free<span class="dot"></span>For macOS 15 (Sequoia) or later</p>
+</section>
+</main>
 
 <footer>
   <div class="wrap">
@@ -253,8 +422,12 @@
 </footer>
 
 <script>
-  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target) } }), { threshold: .12 });
-  document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+  const track = document.getElementById('track'), prev = document.getElementById('prev'), next = document.getElementById('next');
+  const step = () => track.querySelector('.lk').offsetWidth + 20;
+  prev.onclick = () => track.scrollBy({ left: -step(), behavior: 'smooth' });
+  next.onclick = () => track.scrollBy({ left: step(), behavior: 'smooth' });
+  const sync = () => { prev.disabled = track.scrollLeft < 4; next.disabled = track.scrollLeft + track.clientWidth > track.scrollWidth - 4; };
+  track.addEventListener('scroll', sync, { passive: true }); addEventListener('resize', sync); sync();
 </script>
 </body>
 </html>
