@@ -28,10 +28,9 @@ xcrun stapler staple "$APP"
 rm -f "$ZIP"
 ditto -c -k --sequesterRsrc --keepParent "$APP" "$ZIP"
 
-DMG="dist/BetterTorrent-$VERSION.dmg"
-rm -f "$DMG" dist/BetterTorrent*.dmg
+DMG="dist/BetterTorrent.dmg"
+rm -f dist/BetterTorrent*.dmg
 npx --yes create-dmg "$APP" dist --overwrite --no-version-in-filename --identity "Developer ID Application: SEANGHAY YATH (772GFF3DHB)"
-mv dist/BetterTorrent.dmg "$DMG"
 if [ -n "${APPLE_ID:-}" ]; then
   xcrun notarytool submit "$DMG" --apple-id "$APPLE_ID" --password "$APPLE_APP_PASSWORD" --team-id 772GFF3DHB --wait
 else
