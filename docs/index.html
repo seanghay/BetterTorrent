@@ -41,7 +41,7 @@
 
   /* Hero */
   .intro { position: relative; overflow-x: clip; padding-bottom: 2rem; }
-  .hero { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; gap: 1rem; text-align: center; padding: 8.5rem 0 3rem; }
+  .hero { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; gap: 1rem; text-align: center; padding: 6.5rem 0 3rem; }
   .hero > img { width: 5rem; height: 5rem; }
   .actions { display: flex; flex-wrap: wrap; justify-content: center; gap: .75rem; margin-top: .5rem; }
   .note { display: flex; align-items: center; justify-content: center; gap: .5rem; color: var(--ink-3); font-size: .8125rem; }
@@ -58,14 +58,37 @@
   .shot img { position: relative; width: 100%; height: 100%; object-fit: cover; }
   .window .shot { aspect-ratio: 992 / 830; }
 
-  /* Mac notifications drifting around the window */
-  .field { position: absolute; inset: 0; pointer-events: none; z-index: 3; }
-  .pw { position: absolute; left: 50%; top: 0; width: var(--pw); transform: translate(var(--x), var(--y)); }
-  .drift-1 { animation: drift 9s ease-in-out infinite; }
-  .drift-2 { animation: drift 11s ease-in-out -3s infinite; }
-  .drift-3 { animation: drift 13s ease-in-out -6s infinite; }
-  @keyframes drift { 50% { transform: translateY(-8px); } }
-  @media (prefers-reduced-motion: reduce) { .drift-1, .drift-2, .drift-3 { animation: none; } }
+  /* Intro: the hero stays pinned while the clutter around it scatters and the window rises in. */
+  .stick { position: relative; }
+  .field { position: absolute; inset: 0; z-index: 3; pointer-events: none; display: none; }
+  .pw { position: absolute; top: var(--y); width: var(--pw); left: clamp(16px, calc(50% + var(--x)), calc(100% - var(--pw) - 16px));
+    transform: translate3d(var(--tx, 0px), var(--ty, 0px), 0) scale(var(--k, 1)); opacity: var(--op, 1); will-change: transform, opacity; }
+  .pw.side { left: calc(50% + var(--x)); --k: .84; }
+  .pw.l { transform-origin: 100%; }
+  .pw.r { transform-origin: 0; }
+  .np { filter: grayscale(1); opacity: .92; }
+  .drift-1 { animation: drift 7s ease-in-out infinite; }
+  .drift-2 { animation: drift 9s ease-in-out 1s infinite; }
+  .drift-3 { animation: drift 8s ease-in-out 2s infinite; }
+  @keyframes drift { 50% { transform: translateY(-5px); } }
+  .term { background: #1d1d1f; color: #f5f5f7; border-radius: .75rem; padding: .75rem .9rem; font: 12px/1.55 ui-monospace, "SF Mono", Menlo, monospace; box-shadow: 0 10px 60px -14px #00000059; }
+  .term .dots { display: flex; gap: 5px; margin-bottom: 8px; }
+  .term .dots i { width: 8px; height: 8px; border-radius: 50%; background: #ffffff40; }
+  .term span { color: #ffffff80; }
+  .dock { display: flex; gap: 10px; padding: 8px 10px; }
+  .dock span { position: relative; }
+  .dock img, .dock b { width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center; background: #e9e9eb; color: #0009; font-size: 18px; }
+  .dock i { position: absolute; top: -5px; right: -5px; min-width: 18px; height: 18px; border-radius: 9px; background: #ff3b30; color: #fff; font: 600 11px/18px -apple-system, sans-serif; text-align: center; padding: 0 5px; font-style: normal; }
+  @media (min-width: 1280px) and (prefers-reduced-motion: no-preference) {
+    .intro::after { content: ""; display: block; height: 70vh; }
+    .stick { position: sticky; top: 1rem; }
+    .field { display: block; }
+    .window { opacity: var(--w, 0); transform: translateY(var(--wy, 36px)); will-change: transform, opacity; }
+  }
+  /* Everything below fades up as it comes into view. */
+  .rise { opacity: 0; transform: translateY(24px); transition: opacity .8s cubic-bezier(.2,.7,.2,1), transform .8s cubic-bezier(.2,.7,.2,1); transition-delay: var(--d, 0s); }
+  .rise.in { opacity: 1; transform: none; }
+  @media (prefers-reduced-motion: reduce) { .drift-1, .drift-2, .drift-3 { animation: none; } .rise { opacity: 1; transform: none; transition: none; } }
   .ncard { background: #fff; border-radius: .875rem; box-shadow: 0 10px 60px -14px #00000059, 0 0 0 .5px #0000000f; font-size: 13px; line-height: 1.35; text-align: left; }
   .banner { display: flex; gap: .75rem; align-items: flex-start; padding: .75rem; }
   .banner > div { flex: 1; min-width: 0; }
@@ -189,11 +212,9 @@
   footer .wrap > :first-child { margin-right: auto; }
   footer a:hover { color: var(--ink); }
 
-  @media (max-width: 1560px) { .field .side-card { display: none; } }
   @media (max-width: 860px) {
     .h1 { font-size: 2.5rem; }
     .nav .links { display: none; }
-    .field { display: none; }
     .grid { grid-template-columns: 1fr 1fr; }
     .plan { grid-template-columns: 1fr; }
   }
@@ -231,10 +252,11 @@
 
 <main>
 <div class="intro">
+  <div class="stick">
   <section class="wrap hero" id="top">
     <img src="icon.png" alt="" width="80" height="80">
     <h1 class="h1">The torrent app<br>your Mac deserves.</h1>
-    <p class="sub" style="max-width:32rem">Fast, quiet, and made only for the Mac. Add a torrent, pick your files, and get on with your day.</p>
+    <p class="sub" style="max-width:32rem">Fast, quiet, and made only for the Mac. No ads, no upsells, no clutter. Just your downloads.</p>
     <div class="actions">
       <a class="cta" href="https://github.com/seanghay/BetterTorrent/releases/latest">Download for Mac</a>
       <a class="cta-alt" href="#look">Learn more</a>
@@ -242,46 +264,66 @@
     <p class="note"><a href="https://github.com/seanghay/BetterTorrent/releases">What’s new in 1.1</a><span class="dot"></span><span>Free</span><span class="dot"></span><span>For macOS 15 (Sequoia) or later</span></p>
   </section>
 
-  <div class="wrap stage">
+  <div class="wrap">
     <div class="window">
       <div class="shot" data-label="screenshots/main.png&#10;Main window, a few torrents, inspector open&#10;1984 × 1660"><img src="screenshots/main.png" alt="The BetterTorrent window: torrents sorted in the sidebar, details in the inspector" onerror="this.remove()"></div>
     </div>
+  </div>
 
-    <div class="field" aria-hidden="true">
-      <div class="pw side-card" style="--x:-760px; --y:40px; --pw:300px"><div class="drift-1"><div class="ncard banner">
-        <img class="ic" src="icon.png" alt=""><div><div class="top"><b>Download Finished</b><time>now</time></div><p>debian-13.8.0-amd64-DVD-1.iso is ready.</p></div>
-      </div></div></div>
-      <div class="pw side-card" style="--x:-720px; --y:190px; --pw:260px"><div class="drift-2"><div class="ncard banner">
-        <img class="ic" src="icon.png" alt=""><div><div class="top"><b>Ubuntu 24.04</b><time>2m ago</time></div><p>Downloading · 62%</p><div class="bar"></div></div>
-      </div></div></div>
-      <div class="pw side-card" style="--x:-700px; --y:330px; --pw:230px"><div class="drift-3"><div class="ncard menu">
-        <div class="on">Open Torrent File…<span>⌘O</span></div><div>Add Magnet Link…<span>⌘U</span></div><hr><div>Create Torrent…<span>⌘N</span></div>
-      </div></div></div>
-      <div class="pw side-card" style="--x:470px; --y:60px; --pw:290px"><div class="drift-3"><div class="ncard banner">
-        <span class="mark" style="background:var(--accent)"><svg width="18" height="18"><use href="#i-link"/></svg></span><div><div class="top"><b>Safari</b><time>now</time></div><p>Open this magnet link in BetterTorrent?</p><div class="acts"><span class="btn ghost">Cancel</span><span class="btn">Open</span></div></div>
-      </div></div></div>
-      <div class="pw side-card" style="--x:500px; --y:230px; --pw:250px"><div class="drift-1"><div class="ncard banner">
-        <img class="ic" src="icon.png" alt=""><div><div class="top"><b>BetterTorrent 1.1</b><time>now</time></div><p>A new version is ready. Relaunch to update.</p></div>
-      </div></div></div>
-      <div class="pw side-card" style="--x:480px; --y:370px; --pw:240px"><div class="drift-2"><div class="ncard banner" style="align-items:center">
-        <div><b>Alternate Speed Limits</b><p>On until 7:00 AM</p></div><span class="tog"></span>
-      </div></div></div>
-    </div>
+  <!-- The clutter other torrent apps bring. It scatters as the window comes in. -->
+  <div class="field" aria-hidden="true">
+    <div class="pw side l" style="--x:-680px; --y:90px; --pw:330px"><div class="np drift-1"><div class="ncard banner">
+      <span class="mark" style="background:#8e8e93">★</span><div><b>Upgrade to Pro</b><p>Remove ads and unlock faster downloads for $29.99 a year.</p><div class="acts"><span class="btn ghost">Later</span><span class="btn ghost">Remind Me</span><span class="btn">Upgrade</span></div></div>
+    </div></div></div>
+    <div class="pw side l" style="--x:-630px; --y:270px; --pw:270px"><div class="np drift-2"><div class="term">
+      <div class="dots"><i></i><i></i><i></i></div><span>$</span> torrent-cli add ubuntu.torrent<br><span>==&gt;</span> 0 peers · stalled
+    </div></div></div>
+    <div class="pw side l" style="--x:-600px; --y:410px; --pw:270px"><div class="np drift-3"><div class="ncard banner">
+      <span class="mark" style="background:#8e8e93">!</span><div><div class="top"><b>Sponsored</b><time>now</time></div><p>Your Mac is slow! Clean it now for free.</p></div>
+    </div></div></div>
+    <div class="pw side r" style="--x:340px; --y:110px; --pw:300px"><div class="np drift-3"><div class="ncard banner">
+      <span class="mark" style="background:#8e8e93">?</span><div><b>Recommended offer</b><p>Also install SearchBar Plus and make it your home page?</p><div class="acts"><span class="btn ghost">Decline</span><span class="btn">Accept</span></div></div>
+    </div></div></div>
+    <div class="pw side r" style="--x:360px; --y:280px; --pw:290px"><div class="np drift-1"><div class="ncard banner">
+      <span class="mark" style="background:#8e8e93">⏳</span><div><div class="top"><b>Free plan limit</b><time>now</time></div><p>You’ve reached 3 downloads today. Come back tomorrow.</p></div>
+    </div></div></div>
+    <div class="pw side r" style="--x:340px; --y:410px; --pw:260px"><div class="np drift-2"><div class="term">
+      <div class="dots"><i></i><i></i><i></i></div><span>error</span> port 6881 not reachable<br><span>hint</span> edit your router settings
+    </div></div></div>
+    <div class="pw" style="--x:170px; --y:540px; --pw:280px"><div class="np drift-1"><div class="ncard banner">
+      <span class="mark" style="background:#8e8e93">↓</span><div><div class="top"><b>Downloading</b><time>now</time></div><p>0 B/s · about ∞ remaining</p><div class="bar" style="background-size:4% 100%"></div></div>
+    </div></div></div>
+    <div class="pw" style="--x:-440px; --y:560px; --pw:300px"><div class="np drift-3"><div class="ncard banner" style="align-items:center">
+      <span class="mark" style="background:#8e8e93">◎</span><div><b>Your trial has ended</b><p>Subscribe to keep seeding.</p></div><span class="btn">Subscribe</span>
+    </div></div></div>
+    <div class="pw" style="--x:-120px; --y:660px; --pw:270px"><div class="np drift-2"><div class="ncard banner">
+      <span class="mark" style="background:#8e8e93">✕</span><div><div class="top"><b>Ad</b><time>now</time></div><p>Watch this 30-second video to resume your download.</p><div class="acts"><span class="btn">Watch</span></div></div>
+    </div></div></div>
+    <div class="pw" style="--x:-460px; --y:690px; --pw:230px"><div class="np drift-2"><div class="ncard menu">
+      <div>Toolbar Add-ons</div><div class="on">Search Partner…</div><div>Get Coins<span>⌘$</span></div>
+    </div></div></div>
+    <div class="pw" style="--x:220px; --y:720px; --pw:220px"><div class="np drift-1"><div class="ncard dock">
+      <span><b>⬇︎</b><i>9</i></span><span><b>⚠︎</b><i>3</i></span><span><b>★</b><i>1</i></span><span><b>$</b></span>
+    </div></div></div>
+    <div class="pw" style="--x:-400px; --y:810px; --pw:270px"><div class="np drift-3"><div class="ncard banner">
+      <span class="mark" style="background:#8e8e93">⚠︎</span><div><div class="top"><b>Connection lost</b><time>now</time></div><p>Retrying in 30 seconds…</p></div>
+    </div></div></div>
+  </div>
   </div>
 </div>
 
 <section id="look">
-  <div class="wrap head"><h2 class="h2">Take a closer look.</h2></div>
+  <div class="wrap head rise"><h2 class="h2">Take a closer look.</h2></div>
   <div class="track" id="track">
-    <figure class="lk"><div class="frame shot" data-label="screenshots/add.png&#10;Add Torrent sheet with files ticked&#10;1600 × 1200"><img src="screenshots/add.png" alt="Adding a torrent" loading="lazy" onerror="this.remove()"></div>
+    <figure class="lk rise"><div class="frame shot" data-label="screenshots/add.png&#10;Add Torrent sheet with files ticked&#10;1600 × 1200"><img src="screenshots/add.png" alt="Adding a torrent" loading="lazy" onerror="this.remove()"></div>
       <figcaption><b>Pick only what you want.</b> See every file before the download starts, and skip the ones you don’t need.</figcaption></figure>
-    <figure class="lk"><div class="frame shot" data-label="screenshots/inspector.png&#10;Inspector on the Files or Peers tab&#10;1600 × 1200"><img src="screenshots/inspector.png" alt="The inspector" loading="lazy" onerror="this.remove()"></div>
+    <figure class="lk rise"><div class="frame shot" data-label="screenshots/inspector.png&#10;Inspector on the Files or Peers tab&#10;1600 × 1200"><img src="screenshots/inspector.png" alt="The inspector" loading="lazy" onerror="this.remove()"></div>
       <figcaption><b>Every detail, one click away.</b> Files, peers, trackers, and pieces in a side panel, with live speeds.</figcaption></figure>
-    <figure class="lk"><div class="frame shot" data-label="screenshots/menubar.png&#10;Menu bar popover&#10;1600 × 1200"><img src="screenshots/menubar.png" alt="BetterTorrent in the menu bar" loading="lazy" onerror="this.remove()"></div>
+    <figure class="lk rise"><div class="frame shot" data-label="screenshots/menubar.png&#10;Menu bar popover&#10;1600 × 1200"><img src="screenshots/menubar.png" alt="BetterTorrent in the menu bar" loading="lazy" onerror="this.remove()"></div>
       <figcaption><b>Close the window. It keeps going.</b> Your speeds stay in the menu bar until the last download is done.</figcaption></figure>
-    <figure class="lk"><div class="frame shot" data-label="screenshots/settings.png&#10;Settings window&#10;1600 × 1200"><img src="screenshots/settings.png" alt="Settings" loading="lazy" onerror="this.remove()"></div>
+    <figure class="lk rise"><div class="frame shot" data-label="screenshots/settings.png&#10;Settings window&#10;1600 × 1200"><img src="screenshots/settings.png" alt="Settings" loading="lazy" onerror="this.remove()"></div>
       <figcaption><b>Settings that look like your Mac.</b> Speed limits, quiet hours, seeding goals, and network options.</figcaption></figure>
-    <figure class="lk"><div class="frame shot" data-label="screenshots/dark.png&#10;Main window in Dark Mode&#10;1600 × 1200"><img src="screenshots/dark.png" alt="BetterTorrent in Dark Mode" loading="lazy" onerror="this.remove()"></div>
+    <figure class="lk rise"><div class="frame shot" data-label="screenshots/dark.png&#10;Main window in Dark Mode&#10;1600 × 1200"><img src="screenshots/dark.png" alt="BetterTorrent in Dark Mode" loading="lazy" onerror="this.remove()"></div>
       <figcaption><b>Light or dark.</b> It follows your Mac, or you pick.</figcaption></figure>
   </div>
   <div class="wrap lk-nav">
@@ -291,9 +333,9 @@
 </section>
 
 <section class="wrap" id="features">
-  <div class="head"><h2 class="h2">Everything you need. Nothing you don’t.</h2></div>
+  <div class="head rise"><h2 class="h2">Everything you need. Nothing you don’t.</h2></div>
   <div class="grid">
-    <div class="card"><div class="art"><div class="tiles">
+    <div class="card rise"><div class="art"><div class="tiles">
         <div class="tile on" style="--t:var(--indigo)"><span class="c"><svg width="13" height="13"><use href="#tray"/></svg></span><span class="t">All</span><span class="n">12</span></div>
         <div class="tile" style="--t:var(--blue)"><span class="c"><svg width="13" height="13"><use href="#down"/></svg></span><span class="t">Downloading</span><span class="n">3</span></div>
         <div class="tile" style="--t:var(--green)"><span class="c"><svg width="13" height="13"><use href="#up"/></svg></span><span class="t">Seeding</span><span class="n">8</span></div>
@@ -301,7 +343,7 @@
       </div></div>
       <svg class="ico"><use href="#i-sort"/></svg><h3>Sorted for you</h3><p>Downloading, seeding, finished, or stuck. One click shows each.</p></div>
 
-    <div class="card"><div class="art"><div class="files">
+    <div class="card rise"><div class="art"><div class="files">
         <div><span class="chk"><svg width="9" height="9"><use href="#check"/></svg></span>Movie.mkv<em>3.2 GB</em></div>
         <div><span class="chk"><svg width="9" height="9"><use href="#check"/></svg></span>Subtitles.srt<em>84 KB</em></div>
         <div><span class="chk off"></span>Sample.mkv<em>48 MB</em></div>
@@ -309,44 +351,44 @@
       </div></div>
       <svg class="ico"><use href="#i-list"/></svg><h3>Pick your files</h3><p>Download only what you need, and choose what comes first.</p></div>
 
-    <div class="card"><div class="art"><div class="menubar">
+    <div class="card rise"><div class="art"><div class="menubar">
         <span class="item"><svg width="10" height="10"><use href="#down"/></svg>4.2 MB/s</span><span>Wed 9:41 AM</span>
       </div></div>
       <svg class="ico"><use href="#i-bar"/></svg><h3>In the menu bar</h3><p>Close the window and keep downloading. Speeds stay in view.</p></div>
 
-    <div class="card"><div class="art"><div class="ncard banner" style="width:100%">
+    <div class="card rise"><div class="art"><div class="ncard banner" style="width:100%">
         <img class="ic" src="icon.png" alt=""><div><div class="top"><b>Download Finished</b><time>now</time></div><p>Movie.mkv is ready.</p></div>
       </div></div>
       <svg class="ico"><use href="#i-bell"/></svg><h3>Knows when it’s done</h3><p>A notification the moment a download is ready.</p></div>
 
-    <div class="card"><div class="art"><div class="switch">
+    <div class="card rise"><div class="art"><div class="switch">
         <div><span>Alternate Speed Limits</span><span class="tog"></span></div>
         <div><span>Turn on automatically</span><span class="tog"></span></div>
         <small>Every day from 9:00 AM to 6:00 PM</small>
       </div></div>
       <svg class="ico"><use href="#i-moon"/></svg><h3>Quiet hours</h3><p>Slow down while you work. Full speed again after.</p></div>
 
-    <div class="card"><div class="art"><div class="switch">
+    <div class="card rise"><div class="art"><div class="switch">
         <div><span>Stop seeding at ratio</span><span class="field-sm">2.0</span></div>
         <div><span>Stop seeding after</span><span class="field-sm">3 days</span></div>
       </div></div>
       <svg class="ico"><use href="#i-up"/></svg><h3>Seeding goals</h3><p>Share back, then stop on your terms.</p></div>
 
-    <div class="card"><div class="art"><div style="display:flex;flex-direction:column;align-items:center;gap:14px">
+    <div class="card rise"><div class="art"><div style="display:flex;flex-direction:column;align-items:center;gap:14px">
         <div class="ring"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="27" fill="none" stroke="#0000000f" stroke-width="6"/><circle cx="32" cy="32" r="27" fill="none" stroke="var(--green)" stroke-width="6" stroke-linecap="round" stroke-dasharray="170" stroke-dashoffset="44" transform="rotate(-90 32 32)"/><text x="32" y="36.5" text-anchor="middle" font-size="12" font-weight="600" fill="#1d1d1f">74%</text></svg>
           <div><b>Ubuntu 24.04</b><span>↓ 8.4 MB/s · ↑ 1.2 MB/s</span></div></div>
         <div class="seg"><span class="on">Info</span><span>Files</span><span>Peers</span><span>Trackers</span></div>
       </div></div>
       <svg class="ico"><use href="#i-info"/></svg><h3>The whole picture</h3><p>Progress, speeds, peers, and trackers in one side panel.</p></div>
 
-    <div class="card"><div class="art"><div class="flow">
+    <div class="card rise"><div class="art"><div class="flow">
         <div class="doc"><i><svg width="14" height="14"><use href="#i-sort"/></svg></i>Holiday</div>
         <svg width="18" height="18"><use href="#arrow"/></svg>
         <div class="doc t"><i><svg width="14" height="14"><use href="#down"/></svg></i>.torrent</div>
       </div></div>
       <svg class="ico"><use href="#i-plus"/></svg><h3>Share your own</h3><p>Turn any file or folder into a torrent in a few clicks.</p></div>
 
-    <div class="card"><div class="art"><div class="pop">
+    <div class="card rise"><div class="art"><div class="pop">
         <small>Encryption</small><div class="sel">Prefer encrypted<svg width="12" height="12"><use href="#chev"/></svg></div>
         <small style="margin-top:6px">Proxy</small><div class="sel">SOCKS5<svg width="12" height="12"><use href="#chev"/></svg></div>
       </div></div>
@@ -355,20 +397,20 @@
 </section>
 
 <section class="wrap steps" id="how">
-  <div class="head"><h2 class="h2">Nothing to set up.</h2></div>
+  <div class="head rise"><h2 class="h2">Nothing to set up.</h2></div>
   <div class="grid">
-    <div class="card"><div class="art"><div class="ncard menu" style="width:230px">
+    <div class="card rise"><div class="art"><div class="ncard menu" style="width:230px">
         <div class="on">Open Torrent File…<span>⌘O</span></div><div>Add Magnet Link…<span>⌘U</span></div><hr><div>Create Torrent…<span>⌘N</span></div>
       </div></div>
       <h3>Add a torrent</h3><p>Drop a file on the window, double-click it, or click a magnet link.</p></div>
-    <div class="card"><div class="art"><div class="side">
+    <div class="card rise"><div class="art"><div class="side">
         <b>Trackers</b>
         <div><span><svg width="14" height="14"><use href="#i-link"/></svg></span>tracker.opentrackr.org<em>6</em></div>
         <div><span><svg width="14" height="14"><use href="#i-link"/></svg></span>torrent.ubuntu.com<em>2</em></div>
         <div><span><svg width="14" height="14"><use href="#i-link"/></svg></span>bttracker.debian.org<em>1</em></div>
       </div></div>
       <h3>No account needed</h3><p>No sign-up, no setup. Ports and peers are handled for you.</p></div>
-    <div class="card"><div class="art"><div class="ncard banner" style="width:100%">
+    <div class="card rise"><div class="art"><div class="ncard banner" style="width:100%">
         <img class="ic" src="icon.png" alt=""><div><div class="top"><b>Download Finished</b><time>now</time></div><p>Show in Finder</p></div>
       </div></div>
       <h3>Get on with your day</h3><p>It works quietly in the background and tells you when it’s done.</p></div>
@@ -376,8 +418,8 @@
 </section>
 
 <section class="wrap" id="free">
-  <div class="head"><h2 class="h2">Free. Really.</h2></div>
-  <div class="plan">
+  <div class="head rise"><h2 class="h2">Free. Really.</h2></div>
+  <div class="plan rise">
     <div>
       <h3>BetterTorrent</h3>
       <p class="price">$0</p>
@@ -395,7 +437,7 @@
 </section>
 
 <section class="wrap faq" id="faq">
-  <div class="head"><h2 class="h2">Frequently asked questions.</h2></div>
+  <div class="head rise"><h2 class="h2">Frequently asked questions.</h2></div>
   <details><summary>Is it really free?</summary><p>Yes. BetterTorrent is free and open source. There are no ads, no paid tier, and nothing extra in the installer.</p></details>
   <details><summary>What leaves my Mac?</summary><p>Only what torrents need: your connections to trackers and peers. BetterTorrent has no analytics and no account. Besides torrents, it only checks whether a new version is out.</p></details>
   <details><summary>Which Macs does it run on?</summary><p>Any Mac with macOS 15 (Sequoia) or later, on Apple silicon or Intel.</p></details>
@@ -404,7 +446,7 @@
   <details><summary>Where’s the source code?</summary><p>On <a href="https://github.com/seanghay/BetterTorrent">GitHub</a>. Issues and pull requests are welcome.</p></details>
 </section>
 
-<section class="wrap end">
+<section class="wrap end rise">
   <img src="icon.png" alt="">
   <h2 class="h2">Ready when you are.</h2>
   <div class="actions"><a class="cta" href="https://github.com/seanghay/BetterTorrent/releases/latest">Download for Mac</a></div>
@@ -422,6 +464,49 @@
 </footer>
 
 <script>
+  // Intro: as the page scrolls through the pinned hero, the clutter flies outward and fades, then the window rises in.
+  (() => {
+    const intro = document.querySelector('.intro'), stick = intro.querySelector('.stick'), field = intro.querySelector('.field'), win = intro.querySelector('.window');
+    const on = matchMedia('(min-width: 1280px) and (prefers-reduced-motion: no-preference)');
+    const clamp = v => v < 0 ? 0 : v > 1 ? 1 : v;
+    const ease = t => t < .5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2;
+    let cards = [], cx = 0, start = 0, span = 1, y = scrollY, running = false;
+    const draw = () => {
+      if (!on.matches) return;
+      const t = clamp((y - start) / span);
+      for (const c of cards) {
+        const n = ease(clamp((t - c.lag) / .57)), dx = c.cx - cx, dy = c.cy - 330, d = Math.hypot(dx, dy) || 1;
+        c.el.style.setProperty('--tx', (dx / d * 180 * n).toFixed(1) + 'px');
+        c.el.style.setProperty('--ty', (dy / d * 180 * n).toFixed(1) + 'px');
+        c.el.style.setProperty('--op', (1 - n).toFixed(3));
+      }
+      const w = ease(clamp((t - .3) / .7));
+      intro.style.setProperty('--w', w.toFixed(3));
+      intro.style.setProperty('--wy', ((1 - w) * 36).toFixed(1) + 'px');
+    };
+    const measure = () => {
+      if (!on.matches) { intro.style.removeProperty('--w'); return; }
+      cards = [...field.querySelectorAll('.pw')].map(el => ({ el, cx: el.offsetLeft + el.offsetWidth / 2, cy: el.offsetTop + el.offsetHeight / 2, lag: 0 }));
+      [...cards].sort((a, b) => b.cy - a.cy).forEach((c, i, a) => c.lag = i / Math.max(a.length - 1, 1) * .18);
+      cx = field.offsetWidth / 2;
+      span = Math.max(intro.offsetHeight - stick.offsetHeight, 1);
+      start = intro.getBoundingClientRect().top + scrollY - (parseFloat(getComputedStyle(stick).top) || 0);
+      y = scrollY; draw();
+    };
+    // Follow the scroll with a little lag so the motion feels smooth, not stepped.
+    const tick = () => { const d = scrollY - y; if (Math.abs(d) < .5) { y = scrollY; draw(); running = false; } else { y += d * .2; draw(); requestAnimationFrame(tick); } };
+    addEventListener('scroll', () => { if (!running && on.matches) { running = true; requestAnimationFrame(tick); } }, { passive: true });
+    addEventListener('resize', measure); addEventListener('load', measure); on.addEventListener('change', measure); measure();
+  })();
+
+  // Fade sections up as they come into view; cards in a row follow each other.
+  (() => {
+    const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' });
+    document.querySelectorAll('.grid').forEach(g => g.querySelectorAll('.rise').forEach((el, i) => el.style.setProperty('--d', (i % 3) * .08 + 's')));
+    document.querySelectorAll('.track .rise').forEach((el, i) => el.style.setProperty('--d', i * .08 + 's'));
+    document.querySelectorAll('.rise').forEach(el => io.observe(el));
+  })();
+
   const track = document.getElementById('track'), prev = document.getElementById('prev'), next = document.getElementById('next');
   const step = () => track.querySelector('.lk').offsetWidth + 20;
   prev.onclick = () => track.scrollBy({ left: -step(), behavior: 'smooth' });
