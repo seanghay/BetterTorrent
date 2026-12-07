@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BetterTorrent: the torrent app your Mac deserves</title>
+<meta name="description" content="BetterTorrent is a fast, quiet, native torrent app for macOS. Free and open source. No ads, no tracking.">
+<meta property="og:title" content="BetterTorrent">
+<meta property="og:description" content="The torrent app your Mac deserves. Fast, quiet, and free.">
+<meta property="og:image" content="screenshots/main.png">
+<link rel="icon" href="icon.png">
+<style>
+  :root {
+    --bg: #fbfbfd; --bg2: #f2f2f6; --card: #ffffff; --text: #1d1d1f; --muted: #6e6e73; --line: rgba(0,0,0,.08);
+    --accent: #5b5cf6; --accent2: #2f7bff; --green: #30c159;
+    --shadow: 0 1px 2px rgba(0,0,0,.04), 0 12px 40px rgba(0,0,0,.08);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #0b0b0d; --bg2: #141417; --card: #1a1a1e; --text: #f5f5f7; --muted: #98989d; --line: rgba(255,255,255,.09);
+      --shadow: 0 1px 2px rgba(0,0,0,.4), 0 20px 60px rgba(0,0,0,.5); }
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html { scroll-behavior: smooth; }
+  body { background: var(--bg); color: var(--text); font: 17px/1.5 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif; -webkit-font-smoothing: antialiased; }
+  a { color: inherit; text-decoration: none; }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+  h1, h2, h3 { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif; letter-spacing: -.025em; line-height: 1.08; }
+  h1 { font-size: clamp(44px, 7vw, 80px); font-weight: 700; }
+  h2 { font-size: clamp(34px, 4.6vw, 52px); font-weight: 700; }
+  h3 { font-size: 19px; font-weight: 600; letter-spacing: -.01em; }
+  .muted { color: var(--muted); }
+  .grad { background: linear-gradient(100deg, var(--accent), var(--accent2) 60%, #22b8f0); -webkit-background-clip: text; background-clip: text; color: transparent; }
+
+  nav { position: sticky; top: 0; z-index: 10; backdrop-filter: saturate(180%) blur(20px); -webkit-backdrop-filter: saturate(180%) blur(20px); background: color-mix(in srgb, var(--bg) 72%, transparent); border-bottom: 1px solid var(--line); }
+  nav .wrap { display: flex; align-items: center; gap: 28px; height: 56px; font-size: 14px; }
+  nav .brand { display: flex; align-items: center; gap: 9px; font-weight: 600; font-size: 15px; margin-right: auto; }
+  nav .brand img { width: 26px; height: 26px; }
+  nav a:not(.brand):not(.btn) { color: var(--muted); }
+  nav a:not(.brand):not(.btn):hover { color: var(--text); }
+
+  .btn { display: inline-flex; align-items: center; gap: 8px; padding: 12px 22px; border-radius: 999px; font-weight: 600; font-size: 16px; transition: transform .15s, opacity .15s; }
+  .btn:hover { transform: translateY(-1px); }
+  .btn.primary { background: var(--text); color: var(--bg); }
+  .btn.ghost { color: var(--accent2); }
+  .btn.small { padding: 7px 15px; font-size: 13px; }
+  .btn svg { width: 17px; height: 17px; }
+
+  .hero { text-align: center; padding: 88px 0 40px; }
+  .badge { display: inline-flex; gap: 8px; align-items: center; padding: 6px 14px; border-radius: 999px; background: var(--card); border: 1px solid var(--line); font-size: 13px; color: var(--muted); margin-bottom: 28px; }
+  .badge b { color: var(--accent); font-weight: 600; }
+  .hero .icon { width: 112px; height: 112px; margin-bottom: 24px; filter: drop-shadow(0 14px 28px rgba(60,60,200,.25)); }
+  .hero p.lead { font-size: clamp(19px, 2.2vw, 23px); color: var(--muted); max-width: 640px; margin: 22px auto 34px; }
+  .ctas { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+  .req { font-size: 13px; color: var(--muted); margin-top: 18px; }
+
+  /* Screenshot placeholders: drop a file at the path shown and it covers the placeholder. */
+  .shot { position: relative; border-radius: 14px; overflow: hidden; background:
+      repeating-linear-gradient(135deg, transparent 0 14px, color-mix(in srgb, var(--accent) 5%, transparent) 14px 28px), var(--bg2);
+    border: 1px dashed color-mix(in srgb, var(--accent) 35%, transparent); box-shadow: var(--shadow); }
+  .shot::after { content: attr(data-label); position: absolute; inset: 0; display: grid; place-items: center; text-align: center; white-space: pre-line;
+    font: 500 14px/1.6 ui-monospace, "SF Mono", Menlo, monospace; color: var(--muted); padding: 20px; }
+  .shot img { position: relative; z-index: 1; display: block; width: 100%; height: 100%; object-fit: cover; background: var(--bg2); }
+  .shot:has(img) { border-style: solid; border-color: var(--line); }
+  .hero .shot { margin: 64px auto 0; aspect-ratio: 16 / 10; max-width: 1040px; border-radius: 18px; }
+
+  section { padding: 110px 0; }
+  .head { text-align: center; max-width: 680px; margin: 0 auto 56px; }
+  .head p { font-size: 20px; color: var(--muted); margin-top: 16px; }
+
+  .tour { display: grid; gap: 96px; }
+  .row { display: grid; grid-template-columns: 1fr 1.35fr; gap: 56px; align-items: center; }
+  .row:nth-child(even) { grid-template-columns: 1.35fr 1fr; }
+  .row:nth-child(even) .copy { order: 2; }
+  .row .eyebrow { font-size: 14px; font-weight: 600; color: var(--accent); margin-bottom: 10px; }
+  .row h3 { font-size: 32px; letter-spacing: -.02em; line-height: 1.12; margin-bottom: 14px; }
+  .row p { color: var(--muted); font-size: 18px; }
+  .row .shot { aspect-ratio: 4 / 3; }
+
+  .alt { background: var(--bg2); }
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 26px; }
+  .card .ic { width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center; margin-bottom: 16px; color: #fff; font-size: 20px; }
+  .card p { color: var(--muted); font-size: 15px; margin-top: 6px; }
+
+  .free { text-align: center; }
+  .free .big { font-size: clamp(64px, 11vw, 140px); font-weight: 800; letter-spacing: -.05em; line-height: 1; }
+  .checks { display: flex; gap: 12px 28px; justify-content: center; flex-wrap: wrap; margin: 32px 0 40px; color: var(--muted); }
+  .checks span::before { content: "✓"; color: var(--green); font-weight: 700; margin-right: 8px; }
+
+  .faq { max-width: 760px; margin: 0 auto; }
+  details { border-bottom: 1px solid var(--line); padding: 22px 0; }
+  summary { cursor: pointer; font-weight: 600; font-size: 18px; list-style: none; display: flex; justify-content: space-between; gap: 20px; }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: "+"; color: var(--muted); font-weight: 400; font-size: 24px; line-height: 1; transition: transform .2s; }
+  details[open] summary::after { transform: rotate(45deg); }
+  details p { color: var(--muted); margin-top: 12px; }
+
+  .final { text-align: center; padding: 120px 0; }
+  .final img { width: 88px; height: 88px; margin-bottom: 22px; }
+  footer { border-top: 1px solid var(--line); padding: 36px 0 48px; font-size: 13px; color: var(--muted); }
+  footer .wrap { display: flex; gap: 24px; flex-wrap: wrap; }
+  footer .wrap > :first-child { margin-right: auto; }
+  footer a:hover { color: var(--text); }
+
+  @media (max-width: 820px) {
+    nav a.hide { display: none; }
+    .row, .row:nth-child(even) { grid-template-columns: 1fr; gap: 28px; }
+    .row:nth-child(even) .copy { order: 0; }
+    .grid { grid-template-columns: 1fr; }
+    section { padding: 80px 0; }
+  }
+  .reveal { opacity: 0; transform: translateY(16px); transition: opacity .7s ease, transform .7s ease; }
+  .reveal.in { opacity: 1; transform: none; }
+  @media (prefers-reduced-motion: reduce) { .reveal { opacity: 1; transform: none; transition: none; } }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <a class="brand" href="#"><img src="icon.png" alt="">BetterTorrent</a>
+    <a class="hide" href="#tour">Tour</a>
+    <a class="hide" href="#features">Features</a>
+    <a class="hide" href="#faq">FAQ</a>
+    <a class="hide" href="https://github.com/seanghay/BetterTorrent">GitHub</a>
+    <a class="btn primary small" href="https://github.com/seanghay/BetterTorrent/releases/latest">Download</a>
+  </div>
+</nav>
+
+<header class="hero wrap">
+  <a class="badge" href="https://github.com/seanghay/BetterTorrent/releases/latest"><b>New</b> Version 1.1 is here →</a><br>
+  <img class="icon" src="icon.png" alt="BetterTorrent icon">
+  <h1>The torrent app<br><span class="grad">your Mac deserves.</span></h1>
+  <p class="lead">Fast, quiet, and built to feel right at home. No ads. No tracking. No clutter.</p>
+  <div class="ctas">
+    <a class="btn primary" href="https://github.com/seanghay/BetterTorrent/releases/latest">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M16.4 12.6c0-2.6 2.1-3.8 2.2-3.9-1.2-1.8-3.1-2-3.7-2-1.6-.2-3.1.9-3.9.9-.8 0-2-.9-3.4-.9-1.7 0-3.3 1-4.2 2.6-1.8 3.1-.5 7.7 1.3 10.2.9 1.2 1.9 2.6 3.2 2.6 1.3-.1 1.8-.8 3.3-.8s2 .8 3.4.8c1.4 0 2.3-1.3 3.1-2.5 1-1.4 1.4-2.8 1.4-2.9 0 0-2.7-1-2.7-4.1zM13.9 5c.7-.9 1.2-2 1-3.2-1 0-2.3.7-3 1.6-.7.8-1.2 2-1.1 3.1 1.2.1 2.3-.6 3.1-1.5z"/></svg>
+      Download for Mac
+    </a>
+    <a class="btn ghost" href="#tour">Take the tour ›</a>
+  </div>
+  <p class="req">Free · macOS 15 or later · Apple silicon and Intel</p>
+  <div class="shot" data-label="screenshots/main.png&#10;Main window with a few torrents and the inspector open&#10;2880 × 1800"><img src="screenshots/main.png" alt="BetterTorrent main window" onerror="this.remove()"></div>
+</header>
+
+<section id="tour">
+  <div class="wrap">
+    <div class="head reveal">
+      <h2>Take a closer look.</h2>
+      <p>Everything you need, right where you expect it.</p>
+    </div>
+    <div class="tour">
+      <div class="row reveal">
+        <div class="copy">
+          <div class="eyebrow">Add</div>
+          <h3>Drop it in. Pick what you want.</h3>
+          <p>Drag in a file, paste a magnet link, or double-click. Choose exactly which files to download before it starts.</p>
+        </div>
+        <div class="shot" data-label="screenshots/add.png&#10;Add Torrent sheet with file picker&#10;1600 × 1200"><img src="screenshots/add.png" alt="Adding a torrent" onerror="this.remove()"></div>
+      </div>
+      <div class="row reveal">
+        <div class="copy">
+          <div class="eyebrow">Inspect</div>
+          <h3>Every detail, one click away.</h3>
+          <p>Files, peers, trackers, and pieces, all in a clean side panel. Live speed graphs show what's happening at a glance.</p>
+        </div>
+        <div class="shot" data-label="screenshots/inspector.png&#10;Inspector panel showing Files or Peers&#10;1600 × 1200"><img src="screenshots/inspector.png" alt="The inspector" onerror="this.remove()"></div>
+      </div>
+      <div class="row reveal">
+        <div class="copy">
+          <div class="eyebrow">Menu bar</div>
+          <h3>Close the window. It keeps going.</h3>
+          <p>BetterTorrent lives in your menu bar, shows your speeds, and tells you the moment a download finishes.</p>
+        </div>
+        <div class="shot" data-label="screenshots/menubar.png&#10;Menu bar popover&#10;1600 × 1200"><img src="screenshots/menubar.png" alt="Menu bar" onerror="this.remove()"></div>
+      </div>
+      <div class="row reveal">
+        <div class="copy">
+          <div class="eyebrow">Settings</div>
+          <h3>Simple by default. Powerful when you need it.</h3>
+          <p>Speed limits, quiet hours, seeding goals, proxies, and IP filters, in settings that look like the rest of your Mac.</p>
+        </div>
+        <div class="shot" data-label="screenshots/settings.png&#10;Settings window&#10;1600 × 1200"><img src="screenshots/settings.png" alt="Settings" onerror="this.remove()"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="features" class="alt">
+  <div class="wrap">
+    <div class="head reveal">
+      <h2>Small app. Big list.</h2>
+      <p>All the good stuff, none of the noise.</p>
+    </div>
+    <div class="grid reveal">
+      <div class="card"><div class="ic" style="background:#5b5cf6">⚡︎</div><h3>Fast</h3><p>Opens instantly and stays light in the background.</p></div>
+      <div class="card"><div class="ic" style="background:#2f7bff">☰</div><h3>Choose your files</h3><p>Skip what you don't need. Set priorities for the rest.</p></div>
+      <div class="card"><div class="ic" style="background:#ff9f0a">🐢</div><h3>Quiet hours</h3><p>Slow things down on a schedule, or with one click.</p></div>
+      <div class="card"><div class="ic" style="background:#30c159">↑</div><h3>Seeding goals</h3><p>Stop sharing at a ratio or after a set time.</p></div>
+      <div class="card"><div class="ic" style="background:#ff375f">🔔</div><h3>Notifications</h3><p>Know the moment a download is ready.</p></div>
+      <div class="card"><div class="ic" style="background:#64d2ff">＋</div><h3>Create torrents</h3><p>Share your own files in a few clicks.</p></div>
+      <div class="card"><div class="ic" style="background:#bf5af2">🔒</div><h3>Private by design</h3><p>Encryption, proxy support, and IP filters built in.</p></div>
+      <div class="card"><div class="ic" style="background:#8e8e93">◐</div><h3>Light and dark</h3><p>Follows your Mac, or pick your favorite.</p></div>
+      <div class="card"><div class="ic" style="background:#0a84ff">↻</div><h3>Updates itself</h3><p>New versions arrive quietly. No hunting for downloads.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="free">
+  <div class="wrap reveal">
+    <div class="big grad">Free.</div>
+    <h2 style="margin-top:12px">Really free.</h2>
+    <div class="checks">
+      <span>No ads</span><span>No tracking</span><span>No account</span><span>No bundled extras</span><span>Open source</span>
+    </div>
+    <div class="ctas">
+      <a class="btn primary" href="https://github.com/seanghay/BetterTorrent/releases/latest">Download for Mac</a>
+      <a class="btn ghost" href="https://github.com/seanghay/BetterTorrent">View the source ›</a>
+    </div>
+  </div>
+</section>
+
+<section id="faq" class="alt">
+  <div class="wrap">
+    <div class="head reveal"><h2>Questions.</h2></div>
+    <div class="faq reveal">
+      <details><summary>Is it really free?</summary><p>Yes. BetterTorrent is free and open source. There are no ads, no paid tiers, and nothing bundled in the installer.</p></details>
+      <details><summary>Does it track me?</summary><p>No. There's no analytics and no account. The only thing it checks online on its own is whether a new version is out.</p></details>
+      <details><summary>Which Macs does it run on?</summary><p>Any Mac with macOS 15 Sequoia or later. It runs natively on both Apple silicon and Intel.</p></details>
+      <details><summary>How do I install it?</summary><p>Download the .dmg, open it, and drag BetterTorrent to Applications. After that it updates itself.</p></details>
+      <details><summary>Can I open magnet links from my browser?</summary><p>Yes. Click a magnet link and BetterTorrent picks it up. You can also paste one or drag a .torrent file onto the window.</p></details>
+      <details><summary>Where's the source code?</summary><p>On <a href="https://github.com/seanghay/BetterTorrent" style="color:var(--accent2)">GitHub</a>. Issues and pull requests are welcome.</p></details>
+    </div>
+  </div>
+</section>
+
+<section class="final">
+  <div class="wrap reveal">
+    <img src="icon.png" alt="">
+    <h2>Ready when you are.</h2>
+    <p class="muted" style="font-size:20px;margin:14px 0 30px">Download BetterTorrent and give your Mac the torrent app it deserves.</p>
+    <a class="btn primary" href="https://github.com/seanghay/BetterTorrent/releases/latest">Download for Mac</a>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 BetterTorrent</span>
+    <a href="https://github.com/seanghay/BetterTorrent">GitHub</a>
+    <a href="https://github.com/seanghay/BetterTorrent/releases">Releases</a>
+    <a href="https://github.com/seanghay/BetterTorrent/issues">Report a problem</a>
+  </div>
+</footer>
+
+<script>
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target) } }), { threshold: .12 });
+  document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+</script>
+</body>
+</html>
