@@ -5,6 +5,11 @@ struct InspectorView: View {
     @Environment(AppModel.self) private var model
 
     var body: some View {
+        // GeometryReader keeps the column's min size constant; live text would otherwise re-trigger split view constraints.
+        GeometryReader { _ in content }
+    }
+
+    @ViewBuilder private var content: some View {
         @Bindable var model = model
         if model.selection.count == 1, let t = model.torrent(model.selection.first!) {
             VStack(spacing: 0) {
@@ -16,12 +21,14 @@ struct InspectorView: View {
                 .padding(.top, 10)
                 .padding(.bottom, 8)
                 Divider()
-                ZStack(alignment: .top) {
-                    page(.general) { GeneralTab(t: t) }
-                    page(.files) { FilesTab(t: t) }
-                    page(.peers) { PeersTab() }
-                    page(.trackers) { TrackersTab(t: t) }
-                    page(.pieces) { PiecesTab() }
+                Group {
+                    switch model.inspectorTab {
+                    case .general: GeneralTab(t: t)
+                    case .files: FilesTab(t: t)
+                    case .peers: PeersTab()
+                    case .trackers: TrackersTab(t: t)
+                    case .pieces: PiecesTab()
+                    }
                 }
                 .frame(minWidth: 0, maxWidth: .infinity, minHeight: 0, maxHeight: .infinity, alignment: .top)
                 .controlSize(.small)
@@ -35,13 +42,6 @@ struct InspectorView: View {
         }
     }
 
-    private func page<V: View>(_ tab: InspectorTab, @ViewBuilder _ content: () -> V) -> some View {
-        let on = model.inspectorTab == tab
-        return content()
-            .opacity(on ? 1 : 0)
-            .allowsHitTesting(on)
-            .accessibilityHidden(!on)
-    }
 }
 
 struct SummaryHeader: View {
