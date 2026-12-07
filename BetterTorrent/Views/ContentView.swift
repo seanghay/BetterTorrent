@@ -37,7 +37,8 @@ struct ContentView: View {
 
     @ToolbarContentBuilder
     private var toolbar: some ToolbarContent {
-        ToolbarItem(placement: .navigation) {
+        // Torrent actions together, then search, inspector toggle last: same order as Apple's apps.
+        ToolbarItemGroup {
             Menu {
                 Button("Open Torrent File…", systemImage: "doc") { model.openPanel() }
                 Button("Add Magnet Link…", systemImage: "link") { model.promptMagnet() }
@@ -49,8 +50,6 @@ struct ContentView: View {
                 model.openPanel()
             }
             .help("Add a torrent")
-        }
-        ToolbarItem {
             let pause = model.canPause(model.selection)
             Button(pause ? "Pause" : "Resume", systemImage: pause ? "pause.fill" : "play.fill") {
                 pause ? model.pause(model.selection) : model.resume(model.selection)
@@ -63,7 +62,7 @@ struct ContentView: View {
             SearchButton(text: Binding(get: { model.search }, set: { model.search = $0 }))
         }
         ToolbarItem {
-            Button("Inspector", systemImage: "info.circle") { withAnimation(.smooth(duration: 0.25)) { model.showInspector.toggle() } }
+            Button("Inspector", systemImage: "sidebar.trailing") { withAnimation(.smooth(duration: 0.25)) { model.showInspector.toggle() } }
                 .help(model.showInspector ? "Hide Inspector" : "Show Inspector")
         }
     }
