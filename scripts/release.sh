@@ -19,13 +19,21 @@ mkdir -p dist
 rm -f "$ZIP"
 ditto -c -k --sequesterRsrc --keepParent "$APP" "$ZIP"
 
-xcrun notarytool submit "$ZIP" --keychain-profile "$NOTARY_PROFILE" --wait
+if [ -n "${APPLE_ID:-}" ]; then
+  xcrun notarytool submit "$ZIP" --apple-id "$APPLE_ID" --password "$APPLE_APP_PASSWORD" --team-id 772GFF3DHB --wait
+else
+  xcrun notarytool submit "$ZIP" --keychain-profile "$NOTARY_PROFILE" --wait
+fi
 xcrun stapler staple "$APP"
 rm -f "$ZIP"
 ditto -c -k --sequesterRsrc --keepParent "$APP" "$ZIP"
 
 SIGN=build/DerivedData/SourcePackages/artifacts/sparkle/Sparkle/bin/sign_update
-ATTRS=$("$SIGN" "$ZIP")
+if [ -n "${SPARKLE_PRIVATE_KEY:-}" ]; then
+  ATTRS=$(printf '%s' "$SPARKLE_PRIVATE_KEY" | "$SIGN" --ed-key-file - "$ZIP")
+else
+  ATTRS=$("$SIGN" "$ZIP")
+fi
 URL="https://github.com/$REPO/releases/download/v$VERSION/BetterTorrent-$VERSION.zip"
 
 python3 - "$VERSION" "$BUILD" "$URL" "$ATTRS" <<'PY'
