@@ -19,7 +19,7 @@
   a { color: inherit; text-decoration: none; }
   img { display: block; }
   svg { display: block; }
-  .wrap { max-width: 61.25rem; margin: 0 auto; padding: 0 1.5rem; }
+  .wrap { max-width: 61.25rem; margin-inline: auto; padding-inline: 1.5rem; }
   .h1 { font-size: 3.25rem; font-weight: 600; letter-spacing: -.028em; line-height: 1.06; text-wrap: balance; }
   .h2 { font-size: 1.75rem; font-weight: 600; letter-spacing: -.022em; line-height: 1.15; text-wrap: balance; }
   .sub { color: var(--ink-2); font-size: 1.0625rem; text-wrap: balance; }
@@ -208,11 +208,11 @@
   .pop small { color: var(--ink-3); font-size: 12px; }
   .pop .sel { display: flex; justify-content: space-between; align-items: center; padding: 4px 8px 4px 10px; border-radius: 6px; background: #fff; box-shadow: 0 0 0 .5px #00000026, 0 1px 2px #0000001a; }
 
-  .side { width: 100%; max-width: 250px; }
-  .side b { display: block; height: 22px; padding-left: 2px; font-weight: 600; font-size: 11px; color: var(--ink-3); }
-  .side div { display: flex; align-items: center; height: 30px; }
-  .side div span { width: 24px; margin-right: 8px; display: grid; place-items: center; color: var(--accent); }
-  .side div em { margin-left: auto; font-style: normal; color: #00000080; font-size: 12px; font-variant-numeric: tabular-nums; }
+  .srcs { width: 100%; max-width: 250px; }
+  .srcs b { display: block; height: 22px; padding-left: 2px; font-weight: 600; font-size: 11px; color: var(--ink-3); }
+  .srcs div { display: flex; align-items: center; height: 30px; }
+  .srcs div span { width: 24px; margin-right: 8px; display: grid; place-items: center; color: var(--accent); }
+  .srcs div em { margin-left: auto; font-style: normal; color: #00000080; font-size: 12px; font-variant-numeric: tabular-nums; }
 
   /* Free */
   .plan { border: 1px solid var(--line); border-radius: 1.5rem; padding: 2rem; display: grid; grid-template-columns: 1fr 1.3fr; gap: 2rem; }
@@ -297,7 +297,7 @@
   <div class="stick">
   <section class="wrap hero" id="top">
     <img src="icon.png" alt="" width="80" height="80">
-    <h1 class="h1">The torrent app<br>your Mac deserves.</h1>
+    <h1 class="h1">The torrent app <br>your Mac deserves.</h1>
     <p class="sub" style="max-width:32rem">Fast, quiet, and made only for the Mac. No ads, no upsells, no clutter. Just your downloads.</p>
     <div class="actions">
       <a class="cta" href="https://github.com/seanghay/BetterTorrent/releases/latest">Download for Mac</a>
@@ -445,7 +445,7 @@
         <div class="on">Open Torrent File…<span>⌘O</span></div><div>Add Magnet Link…<span>⌘U</span></div><hr><div>Create Torrent…<span>⌘N</span></div>
       </div></div>
       <h3>Add a torrent</h3><p>Drop a file on the window, double-click it, or click a magnet link.</p></div>
-    <div class="card rise"><div class="art"><div class="side">
+    <div class="card rise"><div class="art"><div class="srcs">
         <b>Trackers</b>
         <div><span><svg width="14" height="14"><use href="#i-link"/></svg></span>tracker.opentrackr.org<em>6</em></div>
         <div><span><svg width="14" height="14"><use href="#i-link"/></svg></span>torrent.ubuntu.com<em>2</em></div>
