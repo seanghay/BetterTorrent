@@ -10,14 +10,16 @@ struct ContentView: View {
         @Bindable var model = model
         NavigationSplitView {
             Sidebar()
+                .frame(minWidth: 0, maxWidth: .infinity, minHeight: 0, maxHeight: .infinity)
                 .navigationSplitViewColumnWidth(min: 220, ideal: 230, max: 300)
         } detail: {
             TorrentTable(columns: $columns)
                 .safeAreaInset(edge: .bottom, spacing: 0) { StatusBar() }
-                .frame(minWidth: 300)
+                .frame(minWidth: 300, maxWidth: .infinity, minHeight: 0, maxHeight: .infinity)
         }
         .inspector(isPresented: $model.showInspector) {
             InspectorView()
+                .frame(minWidth: 0, maxWidth: .infinity, minHeight: 0, maxHeight: .infinity)
                 .inspectorColumnWidth(min: 280, ideal: 300, max: 520)
         }
         .frame(minWidth: 900, minHeight: 460)
@@ -359,6 +361,13 @@ struct StatusBar: View {
     var body: some View {
         VStack(spacing: 0) {
             Divider()
+            // Overlay on a fixed-height clear view: live text must not change the column's min size.
+            Color.clear.frame(height: 26).overlay(alignment: .leading) { content }.clipped()
+        }
+        .background(.bar)
+    }
+
+    private var content: some View {
             HStack(spacing: 14) {
                 Label(Fmt.speed(model.downRate), systemImage: "arrow.down").fixedSize()
                 Label(Fmt.speed(model.upRate), systemImage: "arrow.up").fixedSize()
@@ -387,9 +396,6 @@ struct StatusBar: View {
             .monospacedDigit()
             .foregroundStyle(.secondary)
             .padding(.horizontal, 12)
-            .padding(.vertical, 5)
-        }
-        .background(.bar)
     }
 
     private var details: some View {
