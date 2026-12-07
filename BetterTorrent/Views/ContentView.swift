@@ -37,8 +37,7 @@ struct ContentView: View {
 
     @ToolbarContentBuilder
     private var toolbar: some ToolbarContent {
-        // Mail-style: Add beside the title, actions on the right, a real search field, inspector toggle last.
-        ToolbarItem {
+        ToolbarItem(placement: .navigation) {
             Menu {
                 Button("Open Torrent File…", systemImage: "doc") { model.openPanel() }
                 Button("Add Magnet Link…", systemImage: "link") { model.promptMagnet() }
@@ -49,10 +48,8 @@ struct ContentView: View {
             } primaryAction: {
                 model.openPanel()
             }
-            .menuIndicator(.hidden)
-            .help("Add a torrent (hold for more options)")
+            .help("Add a torrent")
         }
-        if #available(macOS 26, *) { ToolbarSpacer(.flexible) }
         ToolbarItem {
             let pause = model.canPause(model.selection)
             Button(pause ? "Pause" : "Resume", systemImage: pause ? "pause.fill" : "play.fill") {
@@ -63,10 +60,10 @@ struct ContentView: View {
             .disabled(!pause && !model.canResume(model.selection))
         }
         ToolbarItem {
-            SearchField(text: Binding(get: { model.search }, set: { model.search = $0 }))
+            SearchButton(text: Binding(get: { model.search }, set: { model.search = $0 }))
         }
         ToolbarItem {
-            Button("Inspector", systemImage: "sidebar.trailing") { withAnimation(.smooth(duration: 0.25)) { model.showInspector.toggle() } }
+            Button("Inspector", systemImage: "info.circle") { withAnimation(.smooth(duration: 0.25)) { model.showInspector.toggle() } }
                 .help(model.showInspector ? "Hide Inspector" : "Show Inspector")
         }
     }
@@ -407,28 +404,42 @@ struct StatusLabelStyle: LabelStyle {
 }
 
 
-struct SearchField: View {
+struct SearchButton: View {
     @Binding var text: String
+    @State private var open = false
     @FocusState private var focused: Bool
 
     var body: some View {
-        HStack(spacing: 4) {
-            Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
-            TextField("Search", text: $text)
-                .textFieldStyle(.plain)
-                .focused($focused)
-                .onExitCommand { text = ""; focused = false }
-            if !text.isEmpty {
-                Button("Clear", systemImage: "xmark.circle.fill") { text = ""; focused = true }
-                    .labelStyle(.iconOnly)
-                    .buttonStyle(.plain)
-                    .foregroundStyle(.secondary)
+        Group {
+            if open || !text.isEmpty {
+                HStack(spacing: 4) {
+                    Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
+                    TextField("Search", text: $text)
+                        .textFieldStyle(.plain)
+                        .focused($focused)
+                        .frame(width: 160)
+                        .onExitCommand { text = ""; focused = false }
+                    if !text.isEmpty {
+                        Button("Clear", systemImage: "xmark.circle.fill") { text = ""; focused = true }
+                            .labelStyle(.iconOnly)
+                            .buttonStyle(.plain)
+                            .foregroundStyle(.secondary)
+                    }
+                }
+                .padding(.horizontal, 8)
+                .onAppear { focused = true }
+                .onChange(of: focused) { if !focused && text.isEmpty { withAnimation(.smooth(duration: 0.2)) { open = false } } }
+                .transition(.opacity.combined(with: .scale(scale: 0.9, anchor: .trailing)))
+            } else {
+                Button("Search", systemImage: "magnifyingglass") { withAnimation(.smooth(duration: 0.2)) { open = true } }
+                    .help("Search torrents")
+                    .transition(.opacity)
             }
         }
-        .padding(.horizontal, 8)
-        .frame(width: 200)
         .background {
-            Button("") { focused = true }.keyboardShortcut("f").hidden()
+            Button("") { withAnimation(.smooth(duration: 0.2)) { open = true }; focused = true }
+                .keyboardShortcut("f")
+                .hidden()
         }
     }
 }
