@@ -1,12 +1,13 @@
 #!/bin/bash
 # Usage: scripts/release.sh 1.1
-# Builds, signs, notarizes (if NOTARY_PROFILE is set), zips, adds the update to appcast.xml
+# Builds, signs, notarizes (keychain profile NOTARY_PROFILE, default "BetterTorrent"), zips, adds the update to appcast.xml
 # and creates a GitHub release (if gh is installed).
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
 VERSION="${1:?usage: scripts/release.sh <version>}"
 REPO="seanghay/BetterTorrent"
+NOTARY_PROFILE="${NOTARY_PROFILE:-BetterTorrent}"
 
 BUILD=$(( $(sed -n 's/.*CURRENT_PROJECT_VERSION: "\([0-9]*\)".*/\1/p' project.yml) + 1 ))
 sed -i '' "s/MARKETING_VERSION: \".*\"/MARKETING_VERSION: \"$VERSION\"/; s/CURRENT_PROJECT_VERSION: \".*\"/CURRENT_PROJECT_VERSION: \"$BUILD\"/" project.yml
@@ -18,14 +19,10 @@ mkdir -p dist
 rm -f "$ZIP"
 ditto -c -k --sequesterRsrc --keepParent "$APP" "$ZIP"
 
-if [ -n "${NOTARY_PROFILE:-}" ]; then
-  xcrun notarytool submit "$ZIP" --keychain-profile "$NOTARY_PROFILE" --wait
-  xcrun stapler staple "$APP"
-  rm -f "$ZIP"
-  ditto -c -k --sequesterRsrc --keepParent "$APP" "$ZIP"
-else
-  echo "warning: NOTARY_PROFILE not set, skipping notarization"
-fi
+xcrun notarytool submit "$ZIP" --keychain-profile "$NOTARY_PROFILE" --wait
+xcrun stapler staple "$APP"
+rm -f "$ZIP"
+ditto -c -k --sequesterRsrc --keepParent "$APP" "$ZIP"
 
 SIGN=build/DerivedData/SourcePackages/artifacts/sparkle/Sparkle/bin/sign_update
 ATTRS=$("$SIGN" "$ZIP")
