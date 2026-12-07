@@ -10,7 +10,7 @@ struct ContentView: View {
         @Bindable var model = model
         NavigationSplitView {
             Sidebar()
-                .navigationSplitViewColumnWidth(min: 170, ideal: 190, max: 260)
+                .navigationSplitViewColumnWidth(min: 220, ideal: 230, max: 300)
         } detail: {
             TorrentTable(columns: $columns)
                 .safeAreaInset(edge: .bottom, spacing: 0) { StatusBar() }
@@ -124,21 +124,33 @@ struct AltSpeedButton: View {
 struct Sidebar: View {
     @Environment(AppModel.self) private var model
 
+    private static let tiles: [(SidebarItem, String, String, Color)] = [
+        (.all, "All", "tray.full.fill", .indigo),
+        (.downloading, "Downloading", "arrow.down", .blue),
+        (.seeding, "Seeding", "arrow.up", .green),
+        (.completed, "Completed", "checkmark", .teal),
+        (.paused, "Paused", "pause.fill", .gray),
+        (.errored, "Errors", "exclamationmark", .red),
+    ]
+
     var body: some View {
-        @Bindable var model = model
-        List(selection: Binding(get: { model.filter }, set: { model.filter = $0 ?? .all })) {
-            Section("Library") {
-                row(.all, "All", "tray.full")
-                row(.downloading, "Downloading", "arrow.down.circle")
-                row(.seeding, "Seeding", "arrow.up.circle")
-                row(.completed, "Completed", "checkmark.circle")
-                row(.paused, "Paused", "pause.circle")
-                if (model.counts[.errored] ?? 0) > 0 { row(.errored, "Errors", "exclamationmark.triangle") }
+        List(selection: Binding(get: { trackerSelection }, set: { if let item = $0 { model.filter = item } })) {
+            LazyVGrid(columns: [GridItem(.flexible(), spacing: 6), GridItem(.flexible(), spacing: 6)], spacing: 6) {
+                ForEach(Self.tiles, id: \.1) { item, title, symbol, color in
+                    FilterTile(title: title, symbol: symbol, color: color, count: model.counts[item] ?? 0,
+                               selected: model.filter == item) { model.filter = item }
+                }
             }
+            .padding(.vertical, 6)
+            .listRowInsets(EdgeInsets(top: 0, leading: 2, bottom: 0, trailing: 2))
+            .listRowSeparator(.hidden)
+            .selectionDisabled()
             if !model.trackerHosts.isEmpty {
                 Section("Trackers") {
                     ForEach(model.trackerHosts, id: \.self) { host in
-                        row(.tracker(host), host, "antenna.radiowaves.left.and.right")
+                        Label(host, systemImage: "antenna.radiowaves.left.and.right")
+                            .badge(model.counts[.tracker(host)] ?? 0)
+                            .tag(SidebarItem.tracker(host))
                     }
                 }
             }
@@ -146,10 +158,51 @@ struct Sidebar: View {
         .listStyle(.sidebar)
     }
 
-    private func row(_ item: SidebarItem, _ title: String, _ symbol: String) -> some View {
-        Label(title, systemImage: symbol)
-            .badge(model.counts[item] ?? 0)
-            .tag(item)
+    private var trackerSelection: SidebarItem? {
+        if case .tracker = model.filter { return model.filter }
+        return nil
+    }
+}
+
+struct FilterTile: View {
+    let title: String
+    let symbol: String
+    let color: Color
+    let count: Int
+    let selected: Bool
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            VStack(alignment: .leading, spacing: 4) {
+                HStack(alignment: .center) {
+                    Image(systemName: symbol)
+                        .font(.system(size: 11, weight: .bold))
+                        .foregroundStyle(.white)
+                        .frame(width: 22, height: 22)
+                        .background(Circle().fill(selected ? AnyShapeStyle(.white.opacity(0.28)) : AnyShapeStyle(color.gradient)))
+                    Spacer(minLength: 4)
+                    Text("\(count)")
+                        .font(.headline)
+                        .monospacedDigit()
+                        .foregroundStyle(selected ? AnyShapeStyle(.white) : AnyShapeStyle(.secondary))
+                }
+                Text(title)
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(selected ? AnyShapeStyle(.white) : AnyShapeStyle(.primary))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.85)
+            }
+            .padding(.horizontal, 8)
+            .padding(.vertical, 7)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(RoundedRectangle(cornerRadius: 9, style: .continuous)
+                .fill(selected ? AnyShapeStyle(color.gradient) : AnyShapeStyle(.quaternary.opacity(0.6))))
+            .contentShape(.rect(cornerRadius: 9))
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("\(title), \(count)")
+        .accessibilityAddTraits(selected ? .isSelected : [])
     }
 }
 
