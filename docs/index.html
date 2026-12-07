@@ -15,6 +15,7 @@
     --blue: #3b86f8; --orange: #f19342; --green: #64c567; --pink: #eb445a; --gray: #8e8d92; --indigo: #5f55ed; --accent: #0a84ff; }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html { scroll-behavior: smooth; }
+  html, body { overflow-x: clip; overscroll-behavior-x: none; }
   body { background: #fff; color: var(--ink); font: 17px/1.5 -apple-system, BlinkMacSystemFont, Inter, "Helvetica Neue", sans-serif; -webkit-font-smoothing: antialiased; }
   a { color: inherit; text-decoration: none; }
   img { display: block; }
@@ -135,7 +136,7 @@
   .head { display: flex; flex-direction: column; gap: .75rem; margin-bottom: 2.75rem; }
 
   /* Closer look: sideways strip */
-  .track { --edge: calc((100vw - min(100vw, 61.25rem)) / 2 + 1.5rem); display: flex; gap: 1.25rem; overflow-x: auto; scroll-snap-type: x mandatory;
+  .track { --edge: calc((100vw - min(100vw, 61.25rem)) / 2 + 1.5rem); display: flex; gap: 1.25rem; overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; scroll-snap-type: x mandatory;
     padding-inline: var(--edge); scroll-padding-inline: var(--edge); scrollbar-width: none; }
   .track::-webkit-scrollbar { display: none; }
   .lk { flex: none; width: min(37.5rem, 100vw - 4rem); scroll-snap-align: start; }
