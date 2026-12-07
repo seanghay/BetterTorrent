@@ -188,7 +188,7 @@
   .chk.off { background: #fff; box-shadow: inset 0 0 0 1px #00000033; }
 
   .menubar { width: 100%; height: 26px; border-radius: 8px; background: #f2f2f4; box-shadow: inset 0 0 0 .5px #0000001a; display: flex; justify-content: flex-end; align-items: center; gap: 8px; padding: 0 8px; font-size: 12px; white-space: nowrap; }
-  .menubar .item { display: flex; align-items: center; gap: 4px; padding: 2px 6px; min-width: 76px; border-radius: 5px; background: #0000001a; font-variant-numeric: tabular-nums; }
+  .menubar .item { display: flex; align-items: center; gap: 4px; padding: 2px 6px; width: 80px; justify-content: center; border-radius: 5px; background: #0000001a; font-variant-numeric: tabular-nums; }
 
   .switch { width: 100%; max-width: 250px; display: flex; flex-direction: column; gap: 10px; }
   .switch div { display: flex; align-items: center; justify-content: space-between; }
@@ -207,6 +207,7 @@
   .ring svg { width: 64px; height: 64px; }
   .ring b { display: block; font-size: 13px; }
   .ring span { color: var(--ink-2); font-size: 12px; }
+  .ring > div { width: 150px; white-space: nowrap; font-variant-numeric: tabular-nums; }
 
   .flow { display: flex; align-items: center; gap: 14px; color: var(--ink-3); }
   .doc { width: 54px; height: 66px; border-radius: 6px; background: #fff; box-shadow: 0 0 0 .5px #00000026, 0 2px 4px -2px #0000001a; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; padding-bottom: 7px; font-size: 9px; font-weight: 600; color: var(--ink-2); }
@@ -678,8 +679,8 @@
       t++;
       if (t % 8 === 0) { md1 = walk(md1, 2600, 6400); mu1 = walk(mu1, 420, 1500); md.textContent = fmt(md1); mu.textContent = fmt(mu1); }
       if (p < 100) {
-        d = walk(d, 6000, 11000); u = walk(u, 600, 1800);
-        p = Math.min(100, p + d / 11000 * 1.1);
+        d = walk(d, 6000, 9800); u = walk(u, 600, 1800);
+        p = Math.min(100, p + d / 9800 * 1.1);
         ring.style.stroke = 'var(--blue)';
         pct.textContent = Math.floor(p) + '%';
         if (t % 4 === 0) sub.textContent = '↓ ' + fmt(d) + ' · ↑ ' + fmt(u);
