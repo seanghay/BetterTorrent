@@ -147,6 +147,10 @@
   .lk .frame .win { position: absolute; left: 7%; top: 8%; width: 108%; aspect-ratio: 16 / 10; border-radius: 10px; overflow: hidden;
     filter: drop-shadow(0 0 .5px #0000004d) drop-shadow(0 4px 14px #0000000d); }
   .lk .frame .win.shot { background: #fff; }
+  .lk .frame .win.fit { left: 50%; top: 50%; width: 86%; transform: translate(-50%, -50%); }
+  .lk .frame .win.fit.tall { width: auto; height: 84%; aspect-ratio: 1119 / 1000; }
+  .lk .frame .win.bleed { left: 9%; top: 11%; width: 118%; }
+  .lk .frame .win.bleed.end { left: auto; right: 9%; }
   .g1 { background: radial-gradient(90% 120% at 0 0, #cfe0ff 0%, #0000 60%), radial-gradient(80% 100% at 100% 100%, #e1dbff 0%, #0000 60%), #eef2fb; }
   .g2 { background: radial-gradient(90% 120% at 0 0, #d2f1e2 0%, #0000 60%), radial-gradient(80% 100% at 100% 100%, #d7e9ff 0%, #0000 60%), #eef6f3; }
   .g3 { background: radial-gradient(90% 120% at 0 0, #ffe0cb 0%, #0000 60%), radial-gradient(80% 100% at 100% 100%, #ffd7e3 0%, #0000 60%), #fbf2ed; }
@@ -388,15 +392,15 @@
 <section id="look">
   <div class="wrap head rise"><h2 class="h2">A closer look.</h2></div>
   <div class="track" id="track">
-    <figure class="lk rise"><div class="frame g1"><div class="win shot" data-label="screenshots/add.png&#10;Add Torrent sheet with files ticked&#10;1600 × 1000"><img src="screenshots/add.png" alt="Adding a torrent" loading="lazy" onerror="this.remove()"></div></div>
+    <figure class="lk rise"><div class="frame g1"><div class="win fit shot" data-label="screenshots/add.png&#10;Add Torrent sheet with files ticked&#10;1600 × 1000"><img src="screenshots/add.png" alt="Adding a torrent" loading="lazy" onerror="this.remove()"></div></div>
       <figcaption><b>Choose the files.</b> See what’s inside a torrent before it starts, and untick anything you don’t want.</figcaption></figure>
-    <figure class="lk rise"><div class="frame g2"><div class="win shot" data-label="screenshots/inspector.png&#10;Inspector on the Files or Peers tab&#10;1600 × 1000"><img src="screenshots/inspector.png" alt="The inspector" loading="lazy" onerror="this.remove()"></div></div>
+    <figure class="lk rise"><div class="frame g2"><div class="win bleed end shot" data-label="screenshots/inspector.png&#10;Inspector on the Files or Peers tab&#10;1600 × 1000"><img src="screenshots/inspector.png" alt="The inspector" loading="lazy" onerror="this.remove()"></div></div>
       <figcaption><b>Inspector.</b> Files, peers, trackers, and pieces for the selected torrent, updated as they change.</figcaption></figure>
-    <figure class="lk rise"><div class="frame g3"><div class="win shot" data-label="screenshots/menubar.jpg&#10;Menu bar menu&#10;1600 × 1000"><img src="screenshots/menubar.jpg" alt="BetterTorrent in the menu bar" loading="lazy" onerror="this.remove()"></div></div>
+    <figure class="lk rise"><div class="frame g3"><div class="win fit shot" data-label="screenshots/menubar.jpg&#10;Menu bar menu&#10;1600 × 1000"><img src="screenshots/menubar.jpg" alt="BetterTorrent in the menu bar" loading="lazy" onerror="this.remove()"></div></div>
       <figcaption><b>Menu bar.</b> Close the window and downloads keep running. Click the icon in the menu bar to see current speeds.</figcaption></figure>
-    <figure class="lk rise"><div class="frame g4"><div class="win shot" data-label="screenshots/settings.png&#10;Settings window&#10;1600 × 1000"><img src="screenshots/settings.png" alt="Settings" loading="lazy" onerror="this.remove()"></div></div>
+    <figure class="lk rise"><div class="frame g4"><div class="win fit tall shot" data-label="screenshots/settings.png&#10;Settings window&#10;1119 × 1000"><img src="screenshots/settings.png" alt="Settings" loading="lazy" onerror="this.remove()"></div></div>
       <figcaption><b>Settings.</b> Speed limits, a schedule for slower hours, seeding limits, and network options.</figcaption></figure>
-    <figure class="lk rise"><div class="frame g5"><div class="win shot" data-label="screenshots/dark.png&#10;Main window in Dark Mode&#10;1600 × 1000"><img src="screenshots/dark.png" alt="BetterTorrent in Dark Mode" loading="lazy" onerror="this.remove()"></div></div>
+    <figure class="lk rise"><div class="frame g5"><div class="win bleed shot" data-label="screenshots/dark.png&#10;Main window in Dark Mode&#10;1600 × 1000"><img src="screenshots/dark.png" alt="BetterTorrent in Dark Mode" loading="lazy" onerror="this.remove()"></div></div>
       <figcaption><b>Dark Mode.</b> Follows your Mac, or set it in Settings.</figcaption></figure>
   </div>
   <div class="wrap lk-nav">
