@@ -160,16 +160,16 @@
   /* Feature cards, each drawn with a bit of real Mac UI */
   .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.25rem; }
   .card { border: 1px solid var(--line); border-radius: 1.5rem; padding: 1.5rem; background: linear-gradient(180deg, #f9fafd 0%, #fff 55%); display: flex; flex-direction: column; overflow: hidden; }
-  .art { height: 9rem; margin-bottom: 1.5rem; display: flex; align-items: center; justify-content: center; font-size: 13px; line-height: 16px; }
+  .art { height: 6.75rem; margin-bottom: 1.25rem; display: flex; align-items: center; justify-content: center; font-size: 13px; line-height: 16px; }
   .ico { width: 18px; height: 18px; margin-bottom: .75rem; }
   .card h3 { font-size: 1.0625rem; font-weight: 600; letter-spacing: -.015em; line-height: 1.25; }
   .card > p { color: var(--ink-2); font-size: .9375rem; margin-top: .4rem; text-wrap: pretty; }
-  .steps .art { height: 13.375rem; }
+  .steps .art { height: 13.375rem; margin-bottom: 1.5rem; }
 
-  .tiles { display: grid; grid-template-columns: repeat(2, 114px); gap: 8px; }
-  .tile { position: relative; height: 66px; padding: 10px 11px; border-radius: 18.5px; background: #00000014; display: flex; flex-direction: column; justify-content: space-between; }
-  .tile .c { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; background: var(--t); color: #fff; }
-  .tile .t { font-weight: 500; }
+  .tiles { display: grid; grid-template-columns: repeat(2, 114px); gap: 6px; }
+  .tile { position: relative; height: 50px; padding: 6px 10px 6px 8px; border-radius: 15px; background: #00000014; display: flex; flex-direction: column; justify-content: space-between; }
+  .tile .c { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; background: var(--t); color: #fff; }
+  .tile .t { font-weight: 500; font-size: 12px; line-height: 14px; }
   .tile .c { overflow: hidden; }
   .tile.dl .c svg { animation: dl 1.6s cubic-bezier(.45,0,.55,1) infinite; }
   .tile.ul .c svg { animation: dl 1.6s cubic-bezier(.45,0,.55,1) infinite reverse; }
@@ -177,13 +177,13 @@
   .ring circle.p { transition: stroke-dashoffset .25s linear, stroke .6s; }
   .ring .s { transition: opacity .3s; }
   @media (prefers-reduced-motion: reduce) { .tile.dl .c svg, .tile.ul .c svg { animation: none; } }
-  .tile .n { position: absolute; top: 12px; right: 14px; font-weight: 600; color: #00000080; font-variant-numeric: tabular-nums; }
+  .tile .n { position: absolute; top: 7px; right: 12px; font-weight: 600; color: #00000080; font-variant-numeric: tabular-nums; }
   .tile.on { background: var(--t); color: #fff; }
   .tile.on .c { background: #fff; color: var(--t); }
   .tile.on .n { color: #fff; }
 
   .files { width: 100%; max-width: 250px; }
-  .files div { display: flex; align-items: center; gap: 8px; height: 28px; }
+  .files div { display: flex; align-items: center; gap: 8px; height: 26px; }
   .files em { margin-left: auto; font-style: normal; color: var(--ink-3); font-size: 12px; font-variant-numeric: tabular-nums; }
   .chk { width: 14px; height: 14px; border-radius: 4px; flex: none; display: grid; place-items: center; background: var(--accent); color: #fff; }
   .chk.off { background: #fff; box-shadow: inset 0 0 0 1px #00000033; }
