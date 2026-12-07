@@ -1,0 +1,33 @@
+# BetterTorrent
+
+The torrent app your Mac deserves. Fast, quiet, and built to feel right at home.
+
+## Why BetterTorrent
+
+- **Made for Mac.** Nothing else. It looks and works the way your Mac does.
+- **Fast.** Opens instantly and stays light in the background.
+- **Everything you need.** Pick which files to download, set speed limits, schedule quiet hours, and share your own files.
+- **Out of the way.** Lives in the menu bar and tells you when downloads finish.
+- **Free and open source.** No ads. No tracking. No bundled extras.
+
+## Download
+
+Get the latest version from [Releases](https://github.com/seanghay/BetterTorrent/releases). It updates itself after that.
+
+Requires macOS 15 or later. Runs natively on Apple silicon and Intel.
+
+## Build it yourself
+
+You need Xcode and [Homebrew](https://brew.sh).
+
+```sh
+brew install xcodegen cmake boost
+./scripts/build-libtorrent.sh
+./scripts/build-app.sh
+```
+
+The app lands in `build/Release`. The first build takes about ten minutes.
+
+## Credits
+
+Powered by [libtorrent](https://libtorrent.org) and [Sparkle](https://sparkle-project.org).

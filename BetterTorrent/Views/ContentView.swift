@@ -1,0 +1,332 @@
+import QuickLook
+import SwiftUI
+
+struct ContentView: View {
+    @Environment(AppModel.self) private var model
+    @Environment(\.openWindow) private var openWindow
+    @SceneStorage("columns") private var columns = TableColumnCustomization<Torrent>()
+
+    var body: some View {
+        @Bindable var model = model
+        NavigationSplitView {
+            Sidebar()
+                .navigationSplitViewColumnWidth(min: 170, ideal: 190, max: 260)
+        } detail: {
+            TorrentTable(columns: $columns)
+                .safeAreaInset(edge: .bottom, spacing: 0) { StatusBar() }
+        }
+        .inspector(isPresented: $model.showInspector) {
+            InspectorView()
+                .inspectorColumnWidth(min: 300, ideal: 360, max: 640)
+        }
+        .navigationTitle("BetterTorrent")
+        .navigationSubtitle(subtitle)
+        .searchable(text: $model.search, placement: .toolbar, prompt: "Search")
+        .toolbar { toolbar }
+        .modifier(Presentations())
+        .onAppear { model.openMainWindow = { openWindow(id: "main") } }
+    }
+
+    private var subtitle: String { model.activitySummary }
+
+    @ToolbarContentBuilder
+    private var toolbar: some ToolbarContent {
+        ToolbarItem(placement: .navigation) {
+            Menu {
+                Button("Open Torrent File…", systemImage: "doc") { model.openPanel() }
+                Button("Add Magnet Link…", systemImage: "link") { model.promptMagnet() }
+                Divider()
+                Button("Create Torrent…", systemImage: "doc.badge.plus") { model.showCreate = true }
+            } label: {
+                Label("Add", systemImage: "plus")
+            } primaryAction: {
+                model.openPanel()
+            }
+            .help("Add a torrent")
+        }
+        ToolbarItemGroup {
+            Button("Resume", systemImage: "play.fill") { model.resume(model.selection) }
+                .help("Resume selected torrents")
+                .disabled(!model.canResume(model.selection))
+            Button("Pause", systemImage: "pause.fill") { model.pause(model.selection) }
+                .help("Pause selected torrents")
+                .disabled(!model.canPause(model.selection))
+            Button("Remove", systemImage: "trash") { model.removeRequest = RemoveRequest(ids: model.selection, deleteFiles: false) }
+                .help("Remove selected torrents")
+                .disabled(model.selection.isEmpty)
+        }
+        ToolbarItem {
+            AltSpeedButton()
+        }
+        ToolbarItem {
+            Button("Inspector", systemImage: "info.circle") { model.showInspector.toggle() }
+                .help(model.showInspector ? "Hide Inspector" : "Show Inspector")
+        }
+    }
+}
+
+struct Presentations: ViewModifier {
+    @Environment(AppModel.self) private var model
+
+    func body(content: Content) -> some View {
+        @Bindable var model = model
+        content
+            .sheet(item: Binding(get: { model.pendingAdds.first }, set: { _ in })) { p in
+                AddTorrentSheet(pending: p)
+            }
+            .sheet(isPresented: $model.showCreate) { CreateTorrentSheet() }
+            .alert("Add Magnet Link", isPresented: $model.showMagnetPrompt) {
+                TextField("magnet:?xt=urn:btih:…", text: $model.magnetText)
+                Button("Add") { model.addFromPrompt() }
+                Button("Cancel", role: .cancel) {}
+            } message: {
+                Text(model.magnetText.isEmpty ? "Enter a magnet link, info hash, or the URL of a torrent file." : "Found in the clipboard. Check it and click Add.")
+            }
+            .alert(item: $model.removeRequest) { r in
+                removeAlert(r)
+            }
+            .alert("Something Went Wrong", isPresented: Binding(get: { model.errorMessage != nil }, set: { if !$0 { model.errorMessage = nil } })) {
+                Button("OK") {}
+            } message: {
+                Text(model.errorMessage ?? "")
+            }
+            .dropDestination(for: URL.self) { urls, _ in
+                model.open(urls)
+                return !urls.isEmpty
+            }
+            .quickLookPreview($model.previewURL)
+    }
+
+    private func removeAlert(_ r: RemoveRequest) -> Alert {
+        let name = r.ids.count == 1 ? "“\(model.torrent(r.ids.first!)?.name ?? "")”" : "\(r.ids.count) torrents"
+        let title = r.deleteFiles ? "Delete \(name) and its files?" : "Remove \(name)?"
+        let message = r.deleteFiles
+            ? "The downloaded files will be moved to the Trash. This can’t be undone."
+            : "The downloaded files will stay on your Mac."
+        return Alert(title: Text(title), message: Text(message),
+                     primaryButton: .destructive(Text(r.deleteFiles ? "Delete" : "Remove")) { model.remove(r) },
+                     secondaryButton: .cancel())
+    }
+
+}
+
+struct AltSpeedButton: View {
+    @AppStorage("altSpeed") private var altSpeed = false
+    var body: some View {
+        Toggle(isOn: $altSpeed) {
+            Label("Alternate Speed Limits", systemImage: "tortoise")
+        }
+        .help(altSpeed ? "Turn off alternate speed limits" : "Turn on alternate speed limits")
+    }
+}
+
+struct Sidebar: View {
+    @Environment(AppModel.self) private var model
+
+    var body: some View {
+        @Bindable var model = model
+        List(selection: Binding(get: { model.filter }, set: { model.filter = $0 ?? .all })) {
+            Section("Library") {
+                row(.all, "All", "tray.full")
+                row(.downloading, "Downloading", "arrow.down.circle")
+                row(.seeding, "Seeding", "arrow.up.circle")
+                row(.completed, "Completed", "checkmark.circle")
+                row(.paused, "Paused", "pause.circle")
+                if (model.counts[.errored] ?? 0) > 0 { row(.errored, "Errors", "exclamationmark.triangle") }
+            }
+            if !model.trackerHosts.isEmpty {
+                Section("Trackers") {
+                    ForEach(model.trackerHosts, id: \.self) { host in
+                        row(.tracker(host), host, "antenna.radiowaves.left.and.right")
+                    }
+                }
+            }
+        }
+        .listStyle(.sidebar)
+    }
+
+    private func row(_ item: SidebarItem, _ title: String, _ symbol: String) -> some View {
+        Label(title, systemImage: symbol)
+            .badge(model.counts[item] ?? 0)
+            .tag(item)
+    }
+}
+
+struct TorrentTable: View {
+    @Environment(AppModel.self) private var model
+    @Binding var columns: TableColumnCustomization<Torrent>
+
+    var body: some View {
+        @Bindable var model = model
+        Table(model.list, selection: $model.selection, sortOrder: $model.sortOrder, columnCustomization: $columns) {
+            mainColumns
+            extraColumns
+        }
+        .contextMenu(forSelectionType: String.self) { ids in
+            TorrentMenuItems(model: model, ids: ids)
+            Divider()
+            Button("Copy Magnet Link") { model.copyMagnet(ids) }
+                .disabled(ids.isEmpty)
+        } primaryAction: { ids in
+            model.reveal(ids)
+        }
+        .onKeyPress(.space) {
+            model.quickLook()
+            return .handled
+        }
+        .onPasteCommand(of: [.fileURL, .url, .plainText]) { _ in model.paste() }
+        .overlay {
+            if model.list.isEmpty {
+                if model.search.isEmpty {
+                    ContentUnavailableView {
+                        Label("No Torrents", systemImage: "arrow.down.circle")
+                    } description: {
+                        Text("Drag a torrent file or magnet link here, or choose File > Open Torrent File.")
+                    }
+                } else {
+                    ContentUnavailableView.search(text: model.search)
+                }
+            }
+        }
+    }
+}
+
+extension TorrentTable {
+    @TableColumnBuilder<Torrent, KeyPathComparator<Torrent>>
+    private var mainColumns: some TableColumnContent<Torrent, KeyPathComparator<Torrent>> {
+        TableColumn("Name", value: \.name) { t in
+            Label {
+                Text(t.name).lineLimit(1).truncationMode(.middle)
+            } icon: {
+                Image(systemName: t.symbol).foregroundStyle(t.tint)
+            }
+            .help(t.error.isEmpty ? t.name : t.error)
+        }
+        .width(min: 180, ideal: 320)
+        .customizationID("name")
+        .disabledCustomizationBehavior(.visibility)
+
+        TableColumn("Size", value: \.total) { t in
+            Text(t.hasMetadata ? Fmt.bytes(t.total) : "—").monospacedDigit()
+        }
+        .width(min: 60, ideal: 75)
+        .customizationID("size")
+
+        TableColumn("Progress", value: \.progress) { t in
+            HStack(spacing: 6) {
+                ProgressView(value: t.progress).controlSize(.small)
+                Text(Fmt.percent(t.progress)).monospacedDigit().foregroundStyle(.secondary).frame(width: 40, alignment: .trailing)
+            }
+        }
+        .width(min: 100, ideal: 140)
+        .customizationID("progress")
+
+        TableColumn("Status", value: \.statusRank) { t in
+            Text(t.statusText).foregroundStyle(t.status == .error ? .red : .primary)
+        }
+        .width(min: 70, ideal: 100)
+        .customizationID("status")
+
+        TableColumn("Down", value: \.down) { t in SpeedText(value: t.down) }
+            .width(min: 60, ideal: 80)
+            .customizationID("down")
+
+        TableColumn("Up", value: \.up) { t in SpeedText(value: t.up) }
+            .width(min: 60, ideal: 80)
+            .customizationID("up")
+
+        TableColumn("Time Left", value: \.eta) { t in Text(Fmt.eta(t.eta)).monospacedDigit() }
+            .width(min: 60, ideal: 75)
+            .customizationID("eta")
+    }
+
+    @TableColumnBuilder<Torrent, KeyPathComparator<Torrent>>
+    private var extraColumns: some TableColumnContent<Torrent, KeyPathComparator<Torrent>> {
+        TableColumn("Ratio", value: \.ratio) { t in Text(Fmt.ratio(t.ratio)).monospacedDigit() }
+            .width(min: 40, ideal: 50)
+            .customizationID("ratio")
+
+        TableColumn("Seeds", value: \.seeds) { t in Text("\(t.seeds) (\(t.seedsTotal))").monospacedDigit() }
+            .width(min: 50, ideal: 70)
+            .customizationID("seeds")
+
+        TableColumn("Peers", value: \.peers) { t in Text("\(t.peers) (\(t.peersTotal))").monospacedDigit() }
+            .width(min: 50, ideal: 70)
+            .customizationID("peers")
+
+        TableColumn("Added", value: \.added) { t in Text(t.added, format: .dateTime.day().month().year()) }
+            .width(min: 70, ideal: 90)
+            .customizationID("added")
+
+        TableColumn("Queue", value: \.queue) { t in Text(t.queue >= 0 ? "\(t.queue + 1)" : "").monospacedDigit() }
+            .width(min: 40, ideal: 50)
+            .customizationID("queue")
+            .defaultVisibility(.hidden)
+
+        TableColumn("Downloaded", value: \.downloaded) { t in Text(Fmt.bytes(t.downloaded)).monospacedDigit() }
+            .width(min: 60, ideal: 80)
+            .customizationID("downloaded")
+            .defaultVisibility(.hidden)
+
+        TableColumn("Uploaded", value: \.uploaded) { t in Text(Fmt.bytes(t.uploaded)).monospacedDigit() }
+            .width(min: 60, ideal: 80)
+            .customizationID("uploaded")
+            .defaultVisibility(.hidden)
+
+        TableColumn("Tracker", value: \.tracker) { t in Text(t.tracker) }
+            .width(min: 80, ideal: 140)
+            .customizationID("tracker")
+            .defaultVisibility(.hidden)
+
+        TableColumn("Location", value: \.savePath) { t in Text(t.savePath).truncationMode(.head) }
+            .width(min: 80, ideal: 200)
+            .customizationID("location")
+            .defaultVisibility(.hidden)
+    }
+}
+
+struct SpeedText: View {
+    let value: Int64
+    var body: some View {
+        Text(Fmt.speed(value))
+            .monospacedDigit()
+            .foregroundStyle(value > 0 ? .primary : .tertiary)
+    }
+}
+
+struct StatusBar: View {
+    @Environment(AppModel.self) private var model
+    @AppStorage("altSpeed") private var altSpeed = false
+
+    var body: some View {
+        VStack(spacing: 0) {
+            Divider()
+            HStack(spacing: 14) {
+                Label(Fmt.speed(model.downRate), systemImage: "arrow.down")
+                Label(Fmt.speed(model.upRate), systemImage: "arrow.up")
+                if altSpeed {
+                    Label("Alternate speed limits on", systemImage: "tortoise.fill").foregroundStyle(.orange)
+                }
+                Spacer()
+                Text("DHT: \(model.dhtNodes) nodes")
+                if model.port > 0 { Text("Port \(String(model.port))") }
+            }
+            .labelStyle(StatusLabelStyle())
+            .font(.callout)
+            .monospacedDigit()
+            .foregroundStyle(.secondary)
+            .padding(.horizontal, 12)
+            .padding(.vertical, 5)
+        }
+        .background(.bar)
+    }
+}
+
+struct StatusLabelStyle: LabelStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        HStack(spacing: 3) {
+            configuration.icon.imageScale(.small)
+            configuration.title
+        }
+    }
+}

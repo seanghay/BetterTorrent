@@ -1,0 +1,7 @@
+Vendor/
+build/
+DerivedData/
+*.xcodeproj/
+xcuserdata/
+.DS_Store
+dist/
