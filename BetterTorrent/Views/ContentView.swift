@@ -201,7 +201,6 @@ struct FilterTile: View {
             .contentShape(.rect(cornerRadius: 9))
         }
         .buttonStyle(.plain)
-        .animation(.smooth(duration: 0.2), value: selected)
         .accessibilityLabel("\(title), \(count)")
         .accessibilityAddTraits(selected ? .isSelected : [])
     }
@@ -269,7 +268,7 @@ extension TorrentTable {
 
         TableColumn("Progress", value: \.progress) { t in
             HStack(spacing: 6) {
-                ProgressView(value: t.progress).controlSize(.small)
+                RowProgress(value: t.progress)
                 Text(Fmt.percent(t.progress)).monospacedDigit().foregroundStyle(.secondary).frame(width: 40, alignment: .trailing)
             }
         }
