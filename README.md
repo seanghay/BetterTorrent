@@ -6,6 +6,10 @@
 
 <p align="center">The torrent app your Mac deserves. Fast, quiet, and built to feel right at home.</p>
 
+<p align="center">
+  <img src="docs/screenshots/main.png" width="800" alt="BetterTorrent showing a list of torrents with the inspector open">
+</p>
+
 ## Why BetterTorrent
 
 - **Made for Mac.** Nothing else. It looks and works the way your Mac does.
