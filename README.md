@@ -1,6 +1,10 @@
-# BetterTorrent
+<p align="center">
+  <img src="docs/icon.png" width="128" height="128" alt="BetterTorrent icon">
+</p>
 
-The torrent app your Mac deserves. Fast, quiet, and built to feel right at home.
+<h1 align="center">BetterTorrent</h1>
+
+<p align="center">The torrent app your Mac deserves. Fast, quiet, and built to feel right at home.</p>
 
 ## Why BetterTorrent
 
