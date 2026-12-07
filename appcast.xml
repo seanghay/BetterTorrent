@@ -3,6 +3,14 @@
   <channel>
     <title>BetterTorrent</title>
     <item>
+      <title>Version 1.2</title>
+      <pubDate>Mon, 07 Dec 2026 16:10:23 +0000</pubDate>
+      <sparkle:version>4</sparkle:version>
+      <sparkle:shortVersionString>1.2</sparkle:shortVersionString>
+      <sparkle:minimumSystemVersion>15.0</sparkle:minimumSystemVersion>
+      <enclosure url="https://github.com/seanghay/BetterTorrent/releases/download/v1.2/BetterTorrent-1.2.zip" type="application/octet-stream" sparkle:edSignature="qVPyLGLTsm1svWqj5G8W//ocjDVCTiZTdTi847Iie6Mfe6Wnbh0WKdYL5/uYLmpTa1tKajb8Qz27ahwFAIr2CA==" length="14531547"/>
+    </item>
+    <item>
       <title>Version 1.1</title>
       <pubDate>Mon, 07 Dec 2026 11:47:00 +0000</pubDate>
       <sparkle:version>3</sparkle:version>
