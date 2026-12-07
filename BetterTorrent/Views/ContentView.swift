@@ -14,6 +14,7 @@ struct ContentView: View {
         } detail: {
             TorrentTable(columns: $columns)
                 .safeAreaInset(edge: .bottom, spacing: 0) { StatusBar() }
+                .frame(minWidth: 420)
         }
         .inspector(isPresented: $model.showInspector) {
             InspectorView()
@@ -302,15 +303,28 @@ struct StatusBar: View {
         VStack(spacing: 0) {
             Divider()
             HStack(spacing: 14) {
-                Label(Fmt.speed(model.downRate), systemImage: "arrow.down")
-                Label(Fmt.speed(model.upRate), systemImage: "arrow.up")
-                if altSpeed {
-                    Label("Alternate speed limits on", systemImage: "tortoise.fill").foregroundStyle(.orange)
+                Label(Fmt.speed(model.downRate), systemImage: "arrow.down").fixedSize()
+                Label(Fmt.speed(model.upRate), systemImage: "arrow.up").fixedSize()
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 14) {
+                        if altSpeed {
+                            Label("Alternate speed limits on", systemImage: "tortoise.fill").foregroundStyle(.orange).fixedSize()
+                        }
+                        Spacer(minLength: 0)
+                        details
+                    }
+                    HStack(spacing: 14) {
+                        if altSpeed { Image(systemName: "tortoise.fill").foregroundStyle(.orange) }
+                        Spacer(minLength: 0)
+                        details
+                    }
+                    HStack {
+                        if altSpeed { Image(systemName: "tortoise.fill").foregroundStyle(.orange) }
+                        Spacer(minLength: 0)
+                    }
                 }
-                Spacer()
-                Text("DHT: \(model.dhtNodes) nodes")
-                if model.port > 0 { Text("Port \(String(model.port))") }
             }
+            .lineLimit(1)
             .labelStyle(StatusLabelStyle())
             .font(.callout)
             .monospacedDigit()
@@ -319,6 +333,13 @@ struct StatusBar: View {
             .padding(.vertical, 5)
         }
         .background(.bar)
+    }
+
+    private var details: some View {
+        HStack(spacing: 14) {
+            Text("DHT: \(model.dhtNodes) nodes").fixedSize()
+            if model.port > 0 { Text("Port \(String(model.port))").fixedSize() }
+        }
     }
 }
 

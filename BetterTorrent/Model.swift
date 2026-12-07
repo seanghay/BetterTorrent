@@ -207,7 +207,8 @@ final class AppModel {
 
     private init() {
         Pref.register()
-        let dir = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent("BetterTorrent")
+        let dir = UserDefaults.standard.string(forKey: "stateDir").map { URL(fileURLWithPath: $0) }
+            ?? FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent("BetterTorrent")
         lastSettings = Pref.engine()
         session = BTSession(stateDirectory: dir.path, settings: lastSettings as! [String: Any])
         applyIPFilter()

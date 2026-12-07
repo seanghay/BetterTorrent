@@ -180,7 +180,9 @@ struct GeneralTab: View {
             Section {
                 LabeledContent("Downloaded", value: Fmt.bytes(t.downloaded))
                 LabeledContent("Uploaded", value: Fmt.bytes(t.uploaded))
-                LabeledContent("Availability", value: t.availability.formatted(.number.precision(.fractionLength(2))))
+                if t.availability >= 0 && t.progress < 1 {
+                    LabeledContent("Availability", value: t.availability.formatted(.number.precision(.fractionLength(2))))
+                }
             }
             Section("Speed Limits") {
                 limitField("Download", $downLimit)
