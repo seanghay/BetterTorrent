@@ -76,6 +76,8 @@
     font: 500 13px/1.7 ui-monospace, "SF Mono", Menlo, monospace; color: var(--ink-3); padding: 24px;
     background: repeating-linear-gradient(135deg, transparent 0 12px, #0000000a 12px 13px); }
   .shot img { position: relative; width: 100%; height: 100%; object-fit: cover; }
+  .shot:has(img), .lk .frame .win.shot:has(img) { background: none; }
+  .shot:has(img)::before { display: none; }
   .window .shot { aspect-ratio: 992 / 830; }
 
   /* Intro: the hero stays pinned while the clutter around it scatters and the window rises in. */
@@ -386,7 +388,7 @@
       <figcaption><b>Choose the files.</b> See what’s inside a torrent before it starts, and untick anything you don’t want.</figcaption></figure>
     <figure class="lk rise"><div class="frame g2"><div class="win shot" data-label="screenshots/inspector.png&#10;Inspector on the Files or Peers tab&#10;1600 × 1000"><img src="screenshots/inspector.png" alt="The inspector" loading="lazy" onerror="this.remove()"></div></div>
       <figcaption><b>Inspector.</b> Files, peers, trackers, and pieces for the selected torrent, updated as they change.</figcaption></figure>
-    <figure class="lk rise"><div class="frame g3"><div class="win shot" data-label="screenshots/menubar.png&#10;Menu bar popover&#10;1600 × 1000"><img src="screenshots/menubar.png" alt="BetterTorrent in the menu bar" loading="lazy" onerror="this.remove()"></div></div>
+    <figure class="lk rise"><div class="frame g3"><div class="win shot" data-label="screenshots/menubar.jpg&#10;Menu bar menu&#10;1600 × 1000"><img src="screenshots/menubar.jpg" alt="BetterTorrent in the menu bar" loading="lazy" onerror="this.remove()"></div></div>
       <figcaption><b>Menu bar.</b> Close the window and downloads keep running. Current speeds stay in the menu bar.</figcaption></figure>
     <figure class="lk rise"><div class="frame g4"><div class="win shot" data-label="screenshots/settings.png&#10;Settings window&#10;1600 × 1000"><img src="screenshots/settings.png" alt="Settings" loading="lazy" onerror="this.remove()"></div></div>
       <figcaption><b>Settings.</b> Speed limits, a schedule for slower hours, seeding limits, and network options.</figcaption></figure>
@@ -431,7 +433,7 @@
     <div class="card rise"><div class="art"><div class="switch">
         <div><span>Alternate Speed Limits</span><span class="tog"></span></div>
         <div><span>Turn on automatically</span><span class="tog"></span></div>
-        <small>Every day from 9:00 AM to 6:00 PM</small>
+        <small>Weekdays, 8:00 AM to 6:00 PM</small>
       </div></div>
       <svg class="ico"><use href="#i-moon"/></svg><h3>Scheduled limits</h3><p>Use slower speeds during set hours, like your workday.</p></div>
 
