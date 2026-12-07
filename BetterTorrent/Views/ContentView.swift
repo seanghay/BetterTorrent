@@ -348,6 +348,27 @@ struct SpeedText: View {
     }
 }
 
+struct RowProgress: View {
+    let value: Double
+    @Environment(\.backgroundProminence) private var prominence
+
+    var body: some View {
+        let selected = prominence == .increased
+        Capsule()
+            .fill(selected ? AnyShapeStyle(.white.opacity(0.3)) : AnyShapeStyle(.quaternary))
+            .overlay(alignment: .leading) {
+                GeometryReader { g in
+                    Capsule()
+                        .fill(selected ? AnyShapeStyle(.white) : AnyShapeStyle(.tint))
+                        .frame(width: g.size.width * min(max(value, 0), 1))
+                }
+            }
+            .frame(height: 5)
+            .accessibilityElement()
+            .accessibilityValue(Fmt.percent(value))
+    }
+}
+
 struct StatusBar: View {
     @Environment(AppModel.self) private var model
     @AppStorage("altSpeed") private var altSpeed = false
