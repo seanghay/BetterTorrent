@@ -500,20 +500,36 @@ struct PiecesTab: View {
     }
 }
 
+// Pure SwiftUI so it shrinks with the panel; the system segmented control has a fixed minimum width.
 struct TabBar: View {
     @Binding var selection: InspectorTab
+    @Namespace private var ns
+    private let tabs: [(InspectorTab, String)] = [(.general, "Info"), (.files, "Files"), (.peers, "Peers"), (.trackers, "Trackers"), (.pieces, "Pieces")]
 
     var body: some View {
-        Picker("Inspector", selection: $selection) {
-            Text("Info").tag(InspectorTab.general)
-            Text("Files").tag(InspectorTab.files)
-            Text("Peers").tag(InspectorTab.peers)
-            Text("Trackers").tag(InspectorTab.trackers)
-            Text("Pieces").tag(InspectorTab.pieces)
+        HStack(spacing: 2) {
+            ForEach(tabs, id: \.0) { tab, title in
+                let on = selection == tab
+                Button { selection = tab } label: {
+                    Text(title)
+                        .font(.system(size: NSFont.smallSystemFontSize, weight: on ? .semibold : .regular))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
+                        .foregroundStyle(on ? .white : .primary)
+                        .frame(maxWidth: .infinity, minHeight: 22)
+                        .background {
+                            if on { Capsule().fill(Color.accentColor).matchedGeometryEffect(id: "sel", in: ns) }
+                        }
+                        .contentShape(.rect)
+                }
+                .buttonStyle(.plain)
+                .accessibilityAddTraits(on ? .isSelected : [])
+            }
         }
-        .pickerStyle(.segmented)
-        .labelsHidden()
-        .controlSize(.small)
-        .frame(maxWidth: .infinity)
+        .padding(2)
+        .background(.quaternary.opacity(0.6), in: .capsule)
+        .animation(.smooth(duration: 0.2), value: selection)
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel("Inspector")
     }
 }
