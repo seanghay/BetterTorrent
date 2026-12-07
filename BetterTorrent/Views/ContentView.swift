@@ -460,12 +460,12 @@ struct SearchButton: View {
 }
 
 struct InspectorPanel: View {
-    @AppStorage("inspectorWidth") private var width = 300.0
+    @AppStorage("inspectorWidth") private var width = 340.0
     @State private var start: Double?
 
     var body: some View {
         InspectorView()
-            .frame(width: width)
+            .frame(width: min(520, max(340, width)))
             .frame(maxHeight: .infinity)
             .background(.background)
             .overlay(alignment: .leading) {
@@ -475,9 +475,9 @@ struct InspectorPanel: View {
                             .onHover { $0 ? NSCursor.columnResize.push() : NSCursor.pop() }
                             .gesture(DragGesture(minimumDistance: 1, coordinateSpace: .global)
                                 .onChanged { g in
-                                    let s = start ?? width
+                                    let s = start ?? min(520, max(340, width))
                                     start = s
-                                    width = min(520, max(280, s - g.translation.width))
+                                    width = min(520, max(340, s - g.translation.width))
                                 }
                                 .onEnded { _ in start = nil })
                     }
