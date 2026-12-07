@@ -29,15 +29,34 @@
   .cta-alt { background: var(--fill); }
   .cta-alt:hover { background: #ebebed; }
 
-  /* Nav: floating glass capsule */
-  .nav { position: fixed; top: 14px; left: 50%; transform: translateX(-50%); z-index: 50; display: flex; align-items: center; gap: 1.6rem;
-    padding: 6px 6px 6px 16px; border-radius: 999px; background: #ffffffb8; backdrop-filter: saturate(180%) blur(18px); -webkit-backdrop-filter: saturate(180%) blur(18px);
-    box-shadow: 0 0 0 .5px #0000001f, 0 8px 30px -10px #00000033; font-size: .875rem; }
-  .nav .brand { display: flex; align-items: center; gap: 8px; font-weight: 600; }
-  .nav .brand img { width: 22px; height: 22px; }
-  .nav .links { display: flex; gap: 1.3rem; color: var(--ink-2); }
-  .nav .links a:hover { color: var(--ink); }
-  .nav .cta { padding: .55rem 1rem; font-size: .8125rem; }
+  /* Nav: a wide glass bar that tightens into a pill once the page scrolls under it */
+  .nav { position: fixed; top: .75rem; left: 0; right: 0; z-index: 50; margin: 0 auto; --wide: min(59.75rem, calc(100vw - 1.5rem)); width: var(--wide); height: 3.5rem;
+    display: flex; align-items: center; padding: 0 .5rem; border-radius: 999px; white-space: nowrap;
+    background: #ffffff66; backdrop-filter: saturate(180%) blur(6px); -webkit-backdrop-filter: saturate(180%) blur(6px);
+    box-shadow: 0 0 0 .5px #0000001a, 0 4px 20px #0000; transition: width .5s cubic-bezier(.22,1,.36,1), box-shadow .3s, background .3s; }
+  .nav.compact { width: min(var(--compact, var(--wide)), var(--wide)); background: #ffffffb8; backdrop-filter: saturate(180%) blur(18px); -webkit-backdrop-filter: saturate(180%) blur(18px);
+    box-shadow: 0 0 0 .5px #0000001a, 0 4px 20px #0000000f; }
+  .nav .brand { display: inline-flex; align-items: center; gap: .5rem; margin-left: .5625rem; font-size: 1.125rem; font-weight: 600; letter-spacing: -.015em; }
+  .nav .brand img { width: 24px; height: 24px; }
+  .nav .links { display: flex; margin: 0 .5rem 0 auto; }
+  .nav .links a { padding: .5rem .75rem; font-size: .9375rem; color: #000c; transition: color .15s; }
+  .nav .links a:hover { color: #000; }
+  .nav .dl { display: inline-flex; align-items: center; gap: .5rem; height: 2.5rem; padding: 0 1.125rem; border-radius: 999px; background: var(--ink); color: #fff; font-size: .9375rem; font-weight: 600; transition: opacity .15s; }
+  .nav .dl:hover { opacity: .85; }
+  .burger { display: none; margin-left: auto; width: 2.5rem; height: 2.5rem; border: 0; border-radius: 999px; background: none; color: var(--ink); cursor: pointer; place-items: center; transition: background .2s; }
+  .burger line { transform-box: view-box; transform-origin: 9px 9px; transition: transform .35s cubic-bezier(.22,1,.36,1); }
+  .nav.open .burger { background: #0000000f; }
+  .nav.open .burger .l1 { transform: rotate(45deg) translateY(3.25px); }
+  .nav.open .burger .l2 { transform: rotate(-45deg) translateY(-3.25px); }
+  .sheet { position: fixed; inset: 0; z-index: 40; display: none; flex-direction: column; padding: 6rem 1.8rem 2rem; background: #fffffff5;
+    backdrop-filter: saturate(180%) blur(20px); -webkit-backdrop-filter: saturate(180%) blur(20px); opacity: 0; visibility: hidden; transition: opacity .25s, visibility 0s linear .25s; }
+  .sheet.open { opacity: 1; visibility: visible; transition: opacity .25s; }
+  .sheet a { padding: .625rem 0; font-size: 1.25rem; font-weight: 600; letter-spacing: -.015em; opacity: 0; transform: translateY(-.5rem); transition: opacity .2s, transform .3s cubic-bezier(.22,1,.36,1); }
+  .sheet.open a { opacity: 1; transform: none; }
+  .sheet.open a:nth-child(1) { transition-delay: .05s; } .sheet.open a:nth-child(2) { transition-delay: .09s; } .sheet.open a:nth-child(3) { transition-delay: .13s; }
+  .sheet.open a:nth-child(4) { transition-delay: .17s; } .sheet.open a:nth-child(5) { transition-delay: .21s; }
+  html.locked { overflow: hidden; }
+  @media (max-width: 640px) { .nav .links, .nav .dl { display: none; } .burger { display: grid; } .sheet { display: flex; } }
 
   /* Hero */
   .intro { position: relative; overflow-x: clip; padding-bottom: 2rem; }
@@ -60,10 +79,11 @@
 
   /* Intro: the hero stays pinned while the clutter around it scatters and the window rises in. */
   .stick { position: relative; }
+  .under { position: absolute; top: 5rem; left: 0; width: 1px; height: 1px; pointer-events: none; }
   .field { position: absolute; inset: 0; z-index: 3; pointer-events: none; display: none; }
   .pw { position: absolute; top: var(--y); width: var(--pw); left: clamp(16px, calc(50% + var(--x)), calc(100% - var(--pw) - 16px));
     transform: translate3d(var(--tx, 0px), var(--ty, 0px), 0) scale(var(--k, 1)); opacity: var(--op, 1); will-change: transform, opacity; }
-  .pw.side { left: calc(50% + var(--x)); --k: .84; }
+  .pw.side { left: calc(50% + var(--x)); }
   .pw.l { transform-origin: 100%; }
   .pw.r { transform-origin: 0; }
   .np { filter: grayscale(1); opacity: .92; }
@@ -118,10 +138,18 @@
   .track::-webkit-scrollbar { display: none; }
   .lk { flex: none; width: min(37.5rem, 100vw - 4rem); scroll-snap-align: start; }
   .lk .frame { aspect-ratio: 4 / 3; border-radius: 1.5rem; overflow: hidden; }
-  .lk .frame.shot::before { background-color: var(--fill); }
+  .lk .frame { position: relative; }
+  .lk .frame .win { position: absolute; left: 7%; top: 8%; width: 108%; aspect-ratio: 16 / 10; border-radius: 10px; overflow: hidden;
+    filter: drop-shadow(0 0 .5px #00000059) drop-shadow(0 12px 40px #0000001a); }
+  .lk .frame .win.shot { background: #fff; }
+  .g1 { background: radial-gradient(90% 120% at 0 0, #cfe0ff 0%, #0000 60%), radial-gradient(80% 100% at 100% 100%, #e1dbff 0%, #0000 60%), #eef2fb; }
+  .g2 { background: radial-gradient(90% 120% at 0 0, #d2f1e2 0%, #0000 60%), radial-gradient(80% 100% at 100% 100%, #d7e9ff 0%, #0000 60%), #eef6f3; }
+  .g3 { background: radial-gradient(90% 120% at 0 0, #ffe0cb 0%, #0000 60%), radial-gradient(80% 100% at 100% 100%, #ffd7e3 0%, #0000 60%), #fbf2ed; }
+  .g4 { background: radial-gradient(90% 120% at 0 0, #e2dcff 0%, #0000 60%), radial-gradient(80% 100% at 100% 100%, #d5e5ff 0%, #0000 60%), #f0f0f7; }
+  .g5 { background: radial-gradient(90% 120% at 0 0, #fdeec4 0%, #0000 60%), radial-gradient(80% 100% at 100% 100%, #d6efe2 0%, #0000 60%), #f6f4ec; }
   .lk figcaption { max-width: 34rem; margin-top: 1.25rem; color: var(--ink-2); font-size: 1.0625rem; text-wrap: pretty; }
   .lk figcaption b { color: var(--ink); font-weight: 600; }
-  .lk-nav { display: flex; justify-content: flex-end; gap: .5rem; margin-top: 1.5rem; }
+  .lk-nav { display: flex; justify-content: flex-end; gap: 1.125rem; margin-top: 1.5rem; }
   .lk-nav button { width: 36px; height: 36px; border-radius: 50%; border: 0; background: var(--fill); color: var(--ink); cursor: pointer; display: grid; place-items: center; }
   .lk-nav button:hover { background: #ebebed; }
   .lk-nav button:disabled { opacity: .35; cursor: default; }
@@ -196,29 +224,38 @@
   .plan li::before { content: ""; flex: none; width: 14px; height: 14px; transform: translateY(2px); background: no-repeat center / contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 8.5l3.2 3L13 4.5' fill='none' stroke='%231d1d1f' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
 
   /* FAQ */
-  .faq details { border-top: 1px solid var(--line); padding: 1.1rem 0; }
-  .faq details:last-child { border-bottom: 1px solid var(--line); }
-  .faq summary { cursor: pointer; list-style: none; display: flex; justify-content: space-between; gap: 1rem; font-weight: 600; font-size: 1.0625rem; }
+  .faq { display: flex; flex-wrap: wrap; gap: 2rem 4rem; }
+  .faq > div:first-child { flex: 16.25rem; min-width: 0; }
+  .faq-list { flex: 2 30rem; min-width: 0; border-top: 1px solid var(--line); }
+  .faq details { border-bottom: 1px solid var(--line); }
+  .faq summary { cursor: pointer; list-style: none; display: flex; justify-content: space-between; gap: 1rem; padding: 1rem 0; font-weight: 600; font-size: 1.0625rem; letter-spacing: -.015em; line-height: 1.25; text-wrap: balance; }
   .faq summary::-webkit-details-marker { display: none; }
-  .faq summary::after { content: ""; width: 10px; height: 10px; flex: none; margin-top: 6px; border-right: 1.6px solid var(--ink-3); border-bottom: 1.6px solid var(--ink-3); transform: rotate(45deg); transition: transform .2s; }
-  .faq details[open] summary::after { transform: rotate(-135deg); margin-top: 10px; }
-  .faq p { color: var(--ink-2); margin-top: .5rem; max-width: 44rem; }
-  .faq a { color: var(--accent); }
+  .faq summary::after { content: "+"; color: var(--ink-3); font-weight: 400; }
+  .faq details[open] summary::after { content: "–"; }
+  .faq details p { color: var(--ink-2); font-size: .9375rem; max-width: 40rem; padding: 0 0 1rem; text-wrap: pretty; }
+  .faq details p a, .faq-more a { color: var(--ink-2); text-decoration: underline #00000040; text-underline-offset: .2em; }
+  .faq-more { color: var(--ink-3); font-size: .9375rem; padding-top: 1rem; }
 
-  .end { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 1rem; padding: 7rem 0 6rem; }
-  .end img { width: 4rem; height: 4rem; }
-  footer { border-top: 1px solid var(--line); padding: 2rem 0 3rem; font-size: .8125rem; color: var(--ink-3); }
-  footer .wrap { display: flex; gap: 1.5rem; flex-wrap: wrap; }
-  footer .wrap > :first-child { margin-right: auto; }
-  footer a:hover { color: var(--ink); }
+  footer { overflow: hidden; border-top: 1px solid var(--line); }
+  .f-main { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 2rem; padding-top: 4rem; }
+  .f-brand { display: inline-flex; align-items: center; gap: .5rem; font-size: 1.25rem; font-weight: 600; letter-spacing: -.015em; }
+  .f-brand img { width: 2rem; height: 2rem; }
+  .f-id p { color: var(--ink-2); max-width: 20rem; margin-top: 1rem; font-size: .9375rem; }
+  .f-col { display: flex; flex-direction: column; gap: .5rem; }
+  .f-label { font-size: .875rem; font-weight: 600; line-height: 2rem; }
+  .f-col a { align-self: flex-start; color: #0009; font-size: .875rem; line-height: 1.4; transition: color .15s; }
+  .f-col a:hover, .f-bottom a:hover { color: var(--ink); }
+  .f-bottom { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .75rem 1.5rem; margin-top: 4rem; padding: 1.5rem 0; border-top: 1px solid var(--line); color: #00000073; font-size: .8125rem; }
+  .f-bottom span:last-child { display: inline-flex; gap: 1.5rem; }
+  /* The giant wordmark, cut through its lowercase letters; at the page's end a scroll pulls the rest up. */
+  .f-word { max-width: 61.25rem; margin: 0 auto; padding: 0 1.5rem; font-size: 16rem; line-height: .74; height: .46em; overflow: hidden; }
+  .f-word span { display: inline-block; color: #f2f2f4; font-weight: 600; letter-spacing: -.05em; padding-right: .05em; white-space: nowrap; }
+  .f-word i { display: inline-block; width: 0; height: 0; vertical-align: baseline; }
 
-  @media (max-width: 860px) {
-    .h1 { font-size: 2.5rem; }
-    .nav .links { display: none; }
-    .grid { grid-template-columns: 1fr 1fr; }
-    .plan { grid-template-columns: 1fr; }
-  }
-  @media (max-width: 600px) { .grid { grid-template-columns: 1fr; } .plan ul { grid-template-columns: 1fr; } }
+  @media (max-width: 1399px) { .pw.side { --k: .84; } }
+  @media (max-width: 1024px) { .grid { grid-template-columns: repeat(2, 1fr); } .plan { grid-template-columns: 1fr; } .f-main { grid-template-columns: repeat(3, 1fr); } .f-id { grid-column: 1 / -1; margin-bottom: 1rem; } }
+  @media (max-width: 760px) { .h1 { font-size: 2.25rem; } .h1 br { display: none; } section { padding-top: 4.5rem; } }
+  @media (max-width: 659px) { .grid { grid-template-columns: 1fr; } .plan ul { grid-template-columns: 1fr; } .f-main { grid-template-columns: repeat(2, 1fr); } }
 </style>
 </head>
 <body>
@@ -244,14 +281,19 @@
   <symbol id="i-refresh" viewBox="0 0 18 18"><path d="M14.5 9A5.5 5.5 0 1 1 12.9 5M13.2 2.2v3.2H10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 </svg>
 
-<nav class="nav" aria-label="BetterTorrent">
-  <a class="brand" href="#"><img src="icon.png" alt="">BetterTorrent</a>
+<nav class="nav" id="nav" aria-label="BetterTorrent">
+  <a class="brand" href="#top"><img src="icon.png" alt="">BetterTorrent</a>
   <div class="links"><a href="#look">Tour</a><a href="#features">Features</a><a href="#faq">FAQ</a><a href="https://github.com/seanghay/BetterTorrent">GitHub</a></div>
-  <a class="cta" href="https://github.com/seanghay/BetterTorrent/releases/latest"><svg width="13" height="13"><use href="#apple"/></svg>Download</a>
+  <a class="dl" href="https://github.com/seanghay/BetterTorrent/releases/latest"><svg width="15" height="15"><use href="#apple"/></svg>Download</a>
+  <button class="burger" type="button" aria-label="Menu" aria-expanded="false" aria-controls="sheet"><svg width="20" height="20" viewBox="0 0 18 18"><line class="l1" x1="3" y1="5.75" x2="15" y2="5.75" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><line class="l2" x1="3" y1="12.25" x2="15" y2="12.25" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button>
+</nav>
+<nav class="sheet" id="sheet" aria-label="Menu">
+  <a href="#look">Tour</a><a href="#features">Features</a><a href="#faq">FAQ</a><a href="https://github.com/seanghay/BetterTorrent">GitHub</a><a href="https://github.com/seanghay/BetterTorrent/releases/latest">Download</a>
 </nav>
 
 <main>
 <div class="intro">
+  <span class="under" aria-hidden="true"></span>
   <div class="stick">
   <section class="wrap hero" id="top">
     <img src="icon.png" alt="" width="80" height="80">
@@ -315,15 +357,15 @@
 <section id="look">
   <div class="wrap head rise"><h2 class="h2">Take a closer look.</h2></div>
   <div class="track" id="track">
-    <figure class="lk rise"><div class="frame shot" data-label="screenshots/add.png&#10;Add Torrent sheet with files ticked&#10;1600 × 1200"><img src="screenshots/add.png" alt="Adding a torrent" loading="lazy" onerror="this.remove()"></div>
+    <figure class="lk rise"><div class="frame g1"><div class="win shot" data-label="screenshots/add.png&#10;Add Torrent sheet with files ticked&#10;1600 × 1000"><img src="screenshots/add.png" alt="Adding a torrent" loading="lazy" onerror="this.remove()"></div></div>
       <figcaption><b>Pick only what you want.</b> See every file before the download starts, and skip the ones you don’t need.</figcaption></figure>
-    <figure class="lk rise"><div class="frame shot" data-label="screenshots/inspector.png&#10;Inspector on the Files or Peers tab&#10;1600 × 1200"><img src="screenshots/inspector.png" alt="The inspector" loading="lazy" onerror="this.remove()"></div>
+    <figure class="lk rise"><div class="frame g2"><div class="win shot" data-label="screenshots/inspector.png&#10;Inspector on the Files or Peers tab&#10;1600 × 1000"><img src="screenshots/inspector.png" alt="The inspector" loading="lazy" onerror="this.remove()"></div></div>
       <figcaption><b>Every detail, one click away.</b> Files, peers, trackers, and pieces in a side panel, with live speeds.</figcaption></figure>
-    <figure class="lk rise"><div class="frame shot" data-label="screenshots/menubar.png&#10;Menu bar popover&#10;1600 × 1200"><img src="screenshots/menubar.png" alt="BetterTorrent in the menu bar" loading="lazy" onerror="this.remove()"></div>
+    <figure class="lk rise"><div class="frame g3"><div class="win shot" data-label="screenshots/menubar.png&#10;Menu bar popover&#10;1600 × 1000"><img src="screenshots/menubar.png" alt="BetterTorrent in the menu bar" loading="lazy" onerror="this.remove()"></div></div>
       <figcaption><b>Close the window. It keeps going.</b> Your speeds stay in the menu bar until the last download is done.</figcaption></figure>
-    <figure class="lk rise"><div class="frame shot" data-label="screenshots/settings.png&#10;Settings window&#10;1600 × 1200"><img src="screenshots/settings.png" alt="Settings" loading="lazy" onerror="this.remove()"></div>
+    <figure class="lk rise"><div class="frame g4"><div class="win shot" data-label="screenshots/settings.png&#10;Settings window&#10;1600 × 1000"><img src="screenshots/settings.png" alt="Settings" loading="lazy" onerror="this.remove()"></div></div>
       <figcaption><b>Settings that look like your Mac.</b> Speed limits, quiet hours, seeding goals, and network options.</figcaption></figure>
-    <figure class="lk rise"><div class="frame shot" data-label="screenshots/dark.png&#10;Main window in Dark Mode&#10;1600 × 1200"><img src="screenshots/dark.png" alt="BetterTorrent in Dark Mode" loading="lazy" onerror="this.remove()"></div>
+    <figure class="lk rise"><div class="frame g5"><div class="win shot" data-label="screenshots/dark.png&#10;Main window in Dark Mode&#10;1600 × 1000"><img src="screenshots/dark.png" alt="BetterTorrent in Dark Mode" loading="lazy" onerror="this.remove()"></div></div>
       <figcaption><b>Light or dark.</b> It follows your Mac, or you pick.</figcaption></figure>
   </div>
   <div class="wrap lk-nav">
@@ -436,34 +478,57 @@
   </div>
 </section>
 
-<section class="wrap faq" id="faq">
-  <div class="head rise"><h2 class="h2">Frequently asked questions.</h2></div>
-  <details><summary>Is it really free?</summary><p>Yes. BetterTorrent is free and open source. There are no ads, no paid tier, and nothing extra in the installer.</p></details>
-  <details><summary>What leaves my Mac?</summary><p>Only what torrents need: your connections to trackers and peers. BetterTorrent has no analytics and no account. Besides torrents, it only checks whether a new version is out.</p></details>
-  <details><summary>Which Macs does it run on?</summary><p>Any Mac with macOS 15 (Sequoia) or later, on Apple silicon or Intel.</p></details>
-  <details><summary>How do I install it?</summary><p>Download the .dmg, open it, and drag BetterTorrent to Applications. After that, it updates itself.</p></details>
-  <details><summary>Does it open magnet links and .torrent files?</summary><p>Yes. Click a magnet link in your browser or double-click a .torrent file and BetterTorrent opens it.</p></details>
-  <details><summary>Where’s the source code?</summary><p>On <a href="https://github.com/seanghay/BetterTorrent">GitHub</a>. Issues and pull requests are welcome.</p></details>
+<section class="wrap faq" id="faq" style="padding-bottom:6rem">
+  <div class="rise"><h2 class="h2">Frequently asked&nbsp;questions.</h2></div>
+  <div class="faq-list rise">
+    <details><summary>Is it really free?</summary><p>Yes. BetterTorrent is free and open source. There are no ads, no paid tier, and nothing extra in the installer.</p></details>
+    <details><summary>What leaves my Mac?</summary><p>Only what torrents need: your connections to trackers and peers. BetterTorrent has no analytics and no account. Besides torrents, it only checks whether a new version is out.</p></details>
+    <details><summary>Which Macs does it run on?</summary><p>Any Mac with macOS 15 (Sequoia) or later, on Apple silicon or Intel.</p></details>
+    <details><summary>How do I install it?</summary><p>Download the .dmg, open it, and drag BetterTorrent to Applications. After that, it updates itself.</p></details>
+    <details><summary>Does it open magnet links and .torrent files?</summary><p>Yes. Click a magnet link in your browser or double-click a .torrent file and BetterTorrent opens it.</p></details>
+    <details><summary>Where’s the source code?</summary><p>On <a href="https://github.com/seanghay/BetterTorrent">GitHub</a>. Issues and pull requests are welcome.</p></details>
+    <p class="faq-more">Something else? <a href="https://github.com/seanghay/BetterTorrent/issues">Ask on GitHub</a>.</p>
+  </div>
 </section>
 
-<section class="wrap end rise">
-  <img src="icon.png" alt="">
-  <h2 class="h2">Ready when you are.</h2>
-  <div class="actions"><a class="cta" href="https://github.com/seanghay/BetterTorrent/releases/latest">Download for Mac</a></div>
-  <p class="note">Free<span class="dot"></span>For macOS 15 (Sequoia) or later</p>
-</section>
 </main>
 
 <footer>
   <div class="wrap">
-    <span>© 2026 BetterTorrent</span>
-    <a href="https://github.com/seanghay/BetterTorrent">GitHub</a>
-    <a href="https://github.com/seanghay/BetterTorrent/releases">Releases</a>
-    <a href="https://github.com/seanghay/BetterTorrent/issues">Report a problem</a>
+    <div class="f-main">
+      <div class="f-id">
+        <a class="f-brand" href="#top"><img src="icon.png" alt="">BetterTorrent</a>
+        <p>A fast, quiet torrent app made only for the Mac. Free and open source.</p>
+      </div>
+      <div class="f-col"><p class="f-label">BetterTorrent</p><a href="#features">Features</a><a href="#faq">FAQ</a><a href="https://github.com/seanghay/BetterTorrent/releases">Release Notes</a><a href="https://github.com/seanghay/BetterTorrent/releases/latest">Download</a></div>
+      <div class="f-col"><p class="f-label">Project</p><a href="https://github.com/seanghay/BetterTorrent">Source Code</a><a href="https://github.com/seanghay/BetterTorrent/issues">Report a Problem</a><a href="https://github.com/seanghay/BetterTorrent#build-it-yourself">Build It Yourself</a></div>
+      <div class="f-col"><p class="f-label">Built With</p><a href="https://libtorrent.org">libtorrent</a><a href="https://sparkle-project.org">Sparkle</a></div>
+    </div>
+    <div class="f-bottom"><span>© 2026 BetterTorrent</span><span><a href="https://github.com/seanghay/BetterTorrent">GitHub</a><a href="https://github.com/seanghay/BetterTorrent/releases">Releases</a></span></div>
   </div>
+  <div class="f-word" aria-hidden="true"><span>BetterTorrent<i></i></span></div>
 </footer>
 
 <script>
+  // Nav: tighten to a pill once the hero headline passes under it; a full-screen menu on phones.
+  (() => {
+    const nav = document.getElementById('nav'), brand = nav.querySelector('.brand'), links = nav.querySelector('.links'), dl = nav.querySelector('.dl');
+    const under = document.querySelector('.under'), burger = nav.querySelector('.burger'), sheet = document.getElementById('sheet');
+    const fit = () => {
+      if (!links.offsetParent) { nav.style.removeProperty('--compact'); return; }
+      const cs = getComputedStyle(nav);
+      const w = parseFloat(cs.paddingLeft) + parseFloat(getComputedStyle(brand).marginLeft) + brand.offsetWidth + 48 + links.offsetWidth + parseFloat(getComputedStyle(links).marginRight) + dl.offsetWidth + parseFloat(cs.paddingRight);
+      nav.style.setProperty('--compact', Math.ceil(w) + 'px');
+    };
+    const sync = () => nav.classList.toggle('compact', scrollY > 0 && under.getBoundingClientRect().top < nav.getBoundingClientRect().bottom);
+    fit(); sync();
+    addEventListener('scroll', sync, { passive: true }); addEventListener('resize', () => { fit(); sync(); }); document.fonts?.ready.then(fit);
+    const open = v => { nav.classList.toggle('open', v); sheet.classList.toggle('open', v); document.documentElement.classList.toggle('locked', v); burger.setAttribute('aria-expanded', v); };
+    burger.onclick = () => open(!sheet.classList.contains('open'));
+    sheet.onclick = e => { if (e.target === sheet || e.target.closest('a')) open(false); };
+    addEventListener('keydown', e => { if (e.key === 'Escape') open(false); });
+  })();
+
   // Intro: as the page scrolls through the pinned hero, the clutter flies outward and fades, then the window rises in.
   (() => {
     const intro = document.querySelector('.intro'), stick = intro.querySelector('.stick'), field = intro.querySelector('.field'), win = intro.querySelector('.window');
@@ -513,6 +578,53 @@
   next.onclick = () => track.scrollBy({ left: step(), behavior: 'smooth' });
   const sync = () => { prev.disabled = track.scrollLeft < 4; next.disabled = track.scrollLeft + track.clientWidth > track.scrollWidth - 4; };
   track.addEventListener('scroll', sync, { passive: true }); addEventListener('resize', sync); sync();
+
+  // Footer wordmark: fit the letters (not their boxes) to the column, cut mid-lowercase,
+  // and at the page's end let a wheel scroll pull the rest up against a rubber band, then spring back.
+  (() => {
+    const box = document.querySelector('.f-word'), word = box.querySelector('span'), base = word.querySelector('i');
+    const ctx = document.createElement('canvas').getContext('2d'), text = word.textContent;
+    let half = 0, room = 0, grown = false;
+    const fit = () => {
+      const cs = getComputedStyle(box), inner = box.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+      box.style.fontSize = '100px';
+      const ws = getComputedStyle(word);
+      ctx.font = `${ws.fontWeight} 100px ${ws.fontFamily}`;
+      const first = ctx.measureText(text[0]), last = ctx.measureText(text[text.length - 1]);
+      const left = -first.actualBoundingBoxLeft || 0, right = (last.width - last.actualBoundingBoxRight) || 0;
+      const k = inner / (word.getBoundingClientRect().width - left - right);
+      box.style.fontSize = 100 * k + 'px';
+      word.style.marginLeft = -left * k + 'px';
+      ctx.font = `${ws.fontWeight} ${100 * k}px ${ws.fontFamily}`;
+      const o = ctx.measureText('o'), line = base.getBoundingClientRect().bottom - box.getBoundingClientRect().top;
+      half = Math.round(line - o.actualBoundingBoxAscent / 2);
+      room = Math.round(line + o.actualBoundingBoxDescent) - half;
+      box.style.height = (grown ? half + room : half) + 'px';
+    };
+    fit(); addEventListener('resize', fit); document.fonts?.ready.then(fit);
+
+    const fine = matchMedia('(hover: hover) and (pointer: fine)'), calm = matchMedia('(prefers-reduced-motion: reduce)');
+    let raw = 0, shown = 0, vel = 0, lastInput = 0, lastFrame = 0, frame = 0, lastWheel = 0, fromEnd = false, endTop = 0;
+    const band = x => room > 0 ? room * (1 - 1 / (x * .55 / room + 1)) : 0;
+    const atEnd = () => Math.ceil(scrollY + innerHeight) >= document.documentElement.scrollHeight - 1;
+    const tick = now => {
+      const dt = Math.min(.032, (now - lastFrame) / 1000 || .016); lastFrame = now;
+      if (now - lastInput > 160) { const k = 110; vel += (-k * raw - 2 * Math.sqrt(k) * vel) * dt; raw += vel * dt; if (raw < .5 && Math.abs(vel) < 5) { raw = 0; vel = 0; } }
+      shown += (band(raw) - shown) * (1 - Math.exp(-dt / .06));
+      if (raw === 0 && shown < .5) { shown = 0; scrollTo(0, endTop); box.style.height = half + 'px'; grown = false; frame = 0; return; }
+      scrollTo(0, endTop + shown); frame = requestAnimationFrame(tick);
+    };
+    addEventListener('wheel', () => { const now = performance.now(); if (now - lastWheel > 250) fromEnd = grown || atEnd(); lastWheel = now; }, { passive: true });
+    addEventListener('wheel', e => {
+      if (!fine.matches || calm.matches || e.ctrlKey || !e.deltaY || !half) return;
+      const d = e.deltaMode === 1 ? e.deltaY * 40 : e.deltaY;
+      if (d > 0 && (grown || (fromEnd && atEnd()))) { if (!grown) { endTop = scrollY; box.style.height = half + room + 'px'; grown = true; } raw += d; }
+      else if (d < 0 && grown) raw = Math.max(0, raw + d);
+      else return;
+      e.preventDefault(); vel = 0; lastInput = performance.now();
+      if (!frame) { lastFrame = lastInput; frame = requestAnimationFrame(tick); }
+    }, { passive: false });
+  })();
 </script>
 </body>
 </html>
