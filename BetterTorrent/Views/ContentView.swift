@@ -18,11 +18,10 @@ struct ContentView: View {
         }
         .inspector(isPresented: $model.showInspector) {
             InspectorView()
-                .inspectorColumnWidth(min: 300, ideal: 360, max: 640)
+                .inspectorColumnWidth(min: 300, ideal: 320, max: 520)
         }
         .navigationTitle("BetterTorrent")
         .navigationSubtitle(subtitle)
-        .searchable(text: $model.search, placement: .toolbar, prompt: "Search")
         .toolbar { toolbar }
         .modifier(Presentations())
         .onAppear { model.openMainWindow = { openWindow(id: "main") } }
@@ -57,10 +56,13 @@ struct ContentView: View {
                 .disabled(model.selection.isEmpty)
         }
         ToolbarItem {
+            SearchButton(text: Binding(get: { model.search }, set: { model.search = $0 }))
+        }
+        ToolbarItem {
             AltSpeedButton()
         }
         ToolbarItem {
-            Button("Inspector", systemImage: "info.circle") { model.showInspector.toggle() }
+            Button("Inspector", systemImage: "info.circle") { withAnimation(.smooth(duration: 0.25)) { model.showInspector.toggle() } }
                 .help(model.showInspector ? "Hide Inspector" : "Show Inspector")
         }
     }
@@ -201,6 +203,7 @@ struct FilterTile: View {
             .contentShape(.rect(cornerRadius: 9))
         }
         .buttonStyle(.plain)
+        .animation(.smooth(duration: 0.2), value: selected)
         .accessibilityLabel("\(title), \(count)")
         .accessibilityAddTraits(selected ? .isSelected : [])
     }
@@ -401,6 +404,47 @@ struct StatusLabelStyle: LabelStyle {
         HStack(spacing: 3) {
             configuration.icon.imageScale(.small)
             configuration.title
+        }
+    }
+}
+
+
+struct SearchButton: View {
+    @Binding var text: String
+    @State private var open = false
+    @FocusState private var focused: Bool
+
+    var body: some View {
+        Group {
+            if open || !text.isEmpty {
+                HStack(spacing: 4) {
+                    Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
+                    TextField("Search", text: $text)
+                        .textFieldStyle(.plain)
+                        .focused($focused)
+                        .frame(width: 160)
+                        .onExitCommand { text = ""; focused = false }
+                    if !text.isEmpty {
+                        Button("Clear", systemImage: "xmark.circle.fill") { text = ""; focused = true }
+                            .labelStyle(.iconOnly)
+                            .buttonStyle(.plain)
+                            .foregroundStyle(.secondary)
+                    }
+                }
+                .padding(.horizontal, 8)
+                .onAppear { focused = true }
+                .onChange(of: focused) { if !focused && text.isEmpty { withAnimation(.smooth(duration: 0.2)) { open = false } } }
+                .transition(.opacity.combined(with: .scale(scale: 0.9, anchor: .trailing)))
+            } else {
+                Button("Search", systemImage: "magnifyingglass") { withAnimation(.smooth(duration: 0.2)) { open = true } }
+                    .help("Search torrents")
+                    .transition(.opacity)
+            }
+        }
+        .background {
+            Button("") { withAnimation(.smooth(duration: 0.2)) { open = true }; focused = true }
+                .keyboardShortcut("f")
+                .hidden()
         }
     }
 }

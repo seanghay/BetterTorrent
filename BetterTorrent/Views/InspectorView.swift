@@ -8,13 +8,13 @@ struct InspectorView: View {
         @Bindable var model = model
         if model.selection.count == 1, let t = model.torrent(model.selection.first!) {
             VStack(spacing: 0) {
-                VStack(spacing: 12) {
+                VStack(spacing: 8) {
                     SummaryHeader(t: t)
                     TabBar(selection: $model.inspectorTab)
-                        .padding(.horizontal, 14)
+                        .padding(.horizontal, 10)
                 }
-                .padding(.top, 14)
-                .padding(.bottom, 10)
+                .padding(.top, 10)
+                .padding(.bottom, 8)
                 Divider()
                 ZStack(alignment: .top) {
                     page(.general) { GeneralTab(t: t) }
@@ -24,6 +24,8 @@ struct InspectorView: View {
                     page(.pieces) { PiecesTab() }
                 }
                 .frame(minWidth: 0, maxWidth: .infinity, minHeight: 0, maxHeight: .infinity, alignment: .top)
+                .controlSize(.small)
+                .font(.callout)
                 .transaction { $0.animation = nil }
             }
             .frame(minWidth: 0, maxWidth: .infinity, minHeight: 0, maxHeight: .infinity, alignment: .top)
@@ -47,34 +49,35 @@ struct SummaryHeader: View {
     let t: Torrent
 
     var body: some View {
-        VStack(spacing: 12) {
-            HStack(spacing: 14) {
+        VStack(spacing: 8) {
+            HStack(spacing: 10) {
                 ProgressRing(progress: t.progress, tint: t.tint)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(t.name).font(.headline).lineLimit(2).truncationMode(.middle).help(t.name)
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(t.name).font(.subheadline.weight(.semibold)).lineLimit(1).truncationMode(.middle).help(t.name)
                     Text(subtitle).foregroundStyle(t.status == .error ? .red : .secondary).lineLimit(2)
                     if t.hasMetadata {
                         Text(t.isComplete ? Fmt.bytes(t.total) : "\(Fmt.bytes(t.done)) of \(Fmt.bytes(t.total))")
                             .foregroundStyle(.secondary)
                     }
                 }
-                .font(.callout)
+                .font(.caption)
                 Spacer(minLength: 0)
             }
-            VStack(spacing: 6) {
+            VStack(spacing: 2) {
                 SpeedRow(symbol: "arrow.down", value: t.down, history: model.downHistory, tint: .accentColor)
                 SpeedRow(symbol: "arrow.up", value: t.up, history: model.upHistory, tint: .orange)
             }
-            .padding(10)
-            .background(.background, in: .rect(cornerRadius: 10))
-            .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(.separator))
-            HStack(spacing: 6) {
+            .padding(.horizontal, 8)
+            .padding(.vertical, 6)
+            .background(.background, in: .rect(cornerRadius: 8))
+            .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(.separator))
+            HStack(spacing: 5) {
                 StatTile(title: "Ratio", value: Fmt.ratio(t.ratio), detail: nil)
                 StatTile(title: "Peers", value: "\(t.peers)", detail: "/ \(t.peersTotal)")
                 StatTile(title: "Seeds", value: "\(t.seeds)", detail: "/ \(t.seedsTotal)")
             }
         }
-        .padding(.horizontal, 14)
+        .padding(.horizontal, 10)
     }
 
     private var subtitle: String {
@@ -90,15 +93,15 @@ struct ProgressRing: View {
 
     var body: some View {
         ZStack {
-            Circle().stroke(.quaternary, lineWidth: 6)
+            Circle().stroke(.quaternary, lineWidth: 4)
             Circle()
                 .trim(from: 0, to: progress)
-                .stroke(tint, style: StrokeStyle(lineWidth: 6, lineCap: .round))
+                .stroke(tint, style: StrokeStyle(lineWidth: 4, lineCap: .round))
                 .rotationEffect(.degrees(-90))
                 .animation(.easeOut(duration: 0.4), value: progress)
-            Text(Fmt.percent(progress)).font(.callout.weight(.semibold)).monospacedDigit()
+            Text(Fmt.percent(progress)).font(.caption2.weight(.semibold)).monospacedDigit()
         }
-        .frame(width: 60, height: 60)
+        .frame(width: 42, height: 42)
         .accessibilityElement()
         .accessibilityLabel("\(Fmt.percent(progress)) downloaded")
     }
@@ -111,14 +114,14 @@ struct SpeedRow: View {
     let tint: Color
 
     var body: some View {
-        HStack(spacing: 10) {
+        HStack(spacing: 8) {
             Label(Fmt.speed(value), systemImage: symbol)
-                .font(.callout.weight(.semibold))
+                .font(.caption.weight(.semibold))
                 .monospacedDigit()
                 .foregroundStyle(value > 0 ? .primary : .secondary)
-                .frame(width: 96, alignment: .leading)
+                .frame(width: 80, alignment: .leading)
             Sparkline(values: history, tint: tint)
-                .frame(height: 28)
+                .frame(height: 20)
         }
     }
 }
@@ -155,17 +158,17 @@ struct StatTile: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 1) {
-            Text(title).font(.caption).foregroundStyle(.secondary)
-            HStack(alignment: .firstTextBaseline, spacing: 3) {
-                Text(value).font(.body.weight(.semibold)).monospacedDigit()
-                if let detail { Text(detail).font(.caption).foregroundStyle(.secondary).monospacedDigit() }
+            Text(title).font(.caption2).foregroundStyle(.secondary)
+            HStack(alignment: .firstTextBaseline, spacing: 2) {
+                Text(value).font(.callout.weight(.semibold)).monospacedDigit()
+                if let detail { Text(detail).font(.caption2).foregroundStyle(.secondary).monospacedDigit() }
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.horizontal, 8)
-        .padding(.vertical, 6)
-        .background(.background, in: .rect(cornerRadius: 8))
-        .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(.separator))
+        .padding(.horizontal, 7)
+        .padding(.vertical, 4)
+        .background(.background, in: .rect(cornerRadius: 7))
+        .overlay(RoundedRectangle(cornerRadius: 7).strokeBorder(.separator))
     }
 }
 
@@ -176,51 +179,51 @@ struct GeneralTab: View {
     @State private var upLimit = 0
 
     var body: some View {
-        Form {
-            Section {
-                LabeledContent("Downloaded", value: Fmt.bytes(t.downloaded))
-                LabeledContent("Uploaded", value: Fmt.bytes(t.uploaded))
-                if t.availability >= 0 && t.progress < 1 {
-                    LabeledContent("Availability", value: t.availability.formatted(.number.precision(.fractionLength(2))))
-                }
-            }
-            Section("Speed Limits") {
-                limitField("Download", $downLimit)
-                limitField("Upload", $upLimit)
-            }
-            Section("Location") {
-                LabeledContent("Where") {
-                    Text(t.savePath).truncationMode(.middle).lineLimit(1).textSelection(.enabled)
-                }
-                HStack {
-                    Spacer()
-                    Button("Show in Finder") { model.reveal([t.id]) }
-                    Button("Move…") { model.moveData([t.id]) }
-                }
-            }
-            Section("Torrent") {
-                LabeledContent("Added", value: t.added.formatted(date: .abbreviated, time: .shortened))
-                if let c = t.completed { LabeledContent("Completed", value: c.formatted(date: .abbreviated, time: .shortened)) }
-                if let info = model.info {
-                    if !info.hashV1.isEmpty { hash("Hash v1", info.hashV1) }
-                    if !info.hashV2.isEmpty { hash("Hash v2", info.hashV2) }
-                    LabeledContent("Pieces", value: "\(info.pieces) × \(Fmt.bytes(Int64(info.pieceSize)))")
-                    if info.isPrivate { LabeledContent("Private", value: "Yes") }
-                    if info.created > 0 { LabeledContent("Created", value: Date(timeIntervalSince1970: TimeInterval(info.created)).formatted(date: .abbreviated, time: .shortened)) }
-                    if !info.creator.isEmpty { LabeledContent("Created By", value: info.creator) }
-                    if !info.comment.isEmpty {
-                        LabeledContent("Comment") { Text(info.comment).textSelection(.enabled) }
+        ScrollView {
+            VStack(alignment: .leading, spacing: 10) {
+                InfoGroup {
+                    InfoRow("Downloaded", Fmt.bytes(t.downloaded))
+                    InfoRow("Uploaded", Fmt.bytes(t.uploaded))
+                    if t.availability >= 0 && t.progress < 1 {
+                        InfoRow("Availability", t.availability.formatted(.number.precision(.fractionLength(2))))
                     }
-                } else if !t.hasMetadata {
-                    LabeledContent("Hash", value: t.id)
                 }
-                HStack {
-                    Spacer()
-                    Button("Copy Magnet Link") { model.copyMagnet([t.id]) }
+                InfoGroup("Speed Limits") {
+                    limitField("Download", $downLimit)
+                    limitField("Upload", $upLimit)
+                }
+                InfoGroup("Location") {
+                    InfoRow("Where") { Text(t.savePath).truncationMode(.middle).lineLimit(1).textSelection(.enabled).help(t.savePath) }
+                    HStack {
+                        Spacer()
+                        Button("Show in Finder") { model.reveal([t.id]) }
+                        Button("Move…") { model.moveData([t.id]) }
+                    }
+                    .padding(.vertical, 4)
+                }
+                InfoGroup("Torrent") {
+                    InfoRow("Added", t.added.formatted(date: .abbreviated, time: .shortened))
+                    if let c = t.completed { InfoRow("Completed", c.formatted(date: .abbreviated, time: .shortened)) }
+                    if let info = model.info {
+                        if !info.hashV1.isEmpty { hash("Hash v1", info.hashV1) }
+                        if !info.hashV2.isEmpty { hash("Hash v2", info.hashV2) }
+                        InfoRow("Pieces", "\(info.pieces) × \(Fmt.bytes(Int64(info.pieceSize)))")
+                        if info.isPrivate { InfoRow("Private", "Yes") }
+                        if info.created > 0 { InfoRow("Created", Date(timeIntervalSince1970: TimeInterval(info.created)).formatted(date: .abbreviated, time: .shortened)) }
+                        if !info.creator.isEmpty { InfoRow("Created By", info.creator) }
+                        if !info.comment.isEmpty { InfoRow("Comment") { Text(info.comment).lineLimit(3).textSelection(.enabled) } }
+                    } else if !t.hasMetadata {
+                        hash("Hash", t.id)
+                    }
+                    HStack {
+                        Spacer()
+                        Button("Copy Magnet Link") { model.copyMagnet([t.id]) }
+                    }
+                    .padding(.vertical, 4)
                 }
             }
+            .padding(10)
         }
-        .formStyle(.grouped)
         .task(id: t.id) {
             downLimit = max(0, t.downLimit / 1024)
             upLimit = max(0, t.upLimit / 1024)
@@ -228,22 +231,69 @@ struct GeneralTab: View {
     }
 
     private func hash(_ label: String, _ value: String) -> some View {
-        LabeledContent(label) {
-            Text(value).font(.caption.monospaced()).lineLimit(1).truncationMode(.middle).textSelection(.enabled)
+        InfoRow(label) {
+            Text(value).font(.caption.monospaced()).lineLimit(1).truncationMode(.middle).textSelection(.enabled).help(value)
         }
     }
 
     private func limitField(_ label: String, _ value: Binding<Int>) -> some View {
-        LabeledContent(label) {
+        InfoRow(label) {
             HStack(spacing: 4) {
                 TextField(label, value: value, format: .number, prompt: Text("Unlimited"))
                     .labelsHidden()
                     .multilineTextAlignment(.trailing)
-                    .frame(width: 80)
+                    .frame(width: 72)
                     .onSubmit { model.session.setLimits(t.id, down: Int32(downLimit), up: Int32(upLimit)) }
                 Text("KB/s").foregroundStyle(.secondary)
             }
         }
+    }
+}
+
+struct InfoGroup<Content: View>: View {
+    let title: String?
+    @ViewBuilder let content: Content
+
+    init(_ title: String? = nil, @ViewBuilder content: () -> Content) {
+        self.title = title
+        self.content = content()
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            if let title {
+                Text(title).font(.caption.weight(.semibold)).foregroundStyle(.secondary).padding(.leading, 4)
+            }
+            VStack(alignment: .leading, spacing: 0) { content }
+                .padding(.horizontal, 10)
+                .padding(.vertical, 4)
+                .background(.background.secondary, in: .rect(cornerRadius: 8))
+        }
+    }
+}
+
+struct InfoRow<Value: View>: View {
+    let label: String
+    @ViewBuilder let value: Value
+
+    init(_ label: String, @ViewBuilder value: () -> Value) {
+        self.label = label
+        self.value = value()
+    }
+
+    var body: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 8) {
+            Text(label).foregroundStyle(.secondary).fixedSize()
+            Spacer(minLength: 4)
+            value.multilineTextAlignment(.trailing)
+        }
+        .padding(.vertical, 4)
+    }
+}
+
+extension InfoRow where Value == Text {
+    init(_ label: String, _ value: String) {
+        self.init(label) { Text(value) }
     }
 }
 
@@ -457,6 +507,8 @@ struct TabBar: NSViewRepresentable {
     func makeNSView(context: Context) -> NSSegmentedControl {
         let c = EqualSegments(labels: Self.tabs.map(\.1), trackingMode: .selectOne, target: context.coordinator, action: #selector(Coordinator.changed(_:)))
         c.segmentDistribution = .fillEqually
+        c.controlSize = .small
+        c.font = .systemFont(ofSize: NSFont.smallSystemFontSize)
         c.setAccessibilityLabel("Inspector")
         c.setContentHuggingPriority(.defaultLow, for: .horizontal)
         c.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)

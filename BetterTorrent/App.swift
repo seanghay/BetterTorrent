@@ -11,7 +11,7 @@ struct BetterTorrentApp: App {
             ContentView()
                 .environment(AppModel.shared)
         }
-        .defaultSize(width: 1000, height: 600)
+        .defaultSize(width: 900, height: 560)
         .commands { AppCommands(model: AppModel.shared) }
 
         Settings {
@@ -94,7 +94,7 @@ struct AppCommands: Commands {
                 .disabled(model.selection.isEmpty)
         }
         CommandGroup(after: .sidebar) {
-            Button(model.showInspector ? "Hide Inspector" : "Show Inspector") { model.showInspector.toggle() }
+            Button(model.showInspector ? "Hide Inspector" : "Show Inspector") { withAnimation(.smooth(duration: 0.25)) { model.showInspector.toggle() } }
                 .keyboardShortcut("i", modifiers: [.command, .option])
             MenuBarToggle()
         }
